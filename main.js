@@ -151,7 +151,6 @@ if (work) {
     c.innerHTML = `<span class="clip-frames"></span><span class="clip-label"><span>${name}</span><span>${right}</span></span>`;
     c.setAttribute('aria-label', `${c.dataset.title} – ${c.dataset.meta}`);
     if (c.dataset.status === 'in-post') c.setAttribute('aria-disabled', 'true');
-    if (c.dataset.thumb) new Image().src = c.dataset.thumb; // Standbilder vorladen
   });
 
   let geo = [], active = null, segH = 0;
@@ -193,6 +192,12 @@ if (work) {
     clips.forEach(c => {
       const im = still.cloneNode(); im.classList.remove('is-front');
       im.src = c.dataset.thumb || ''; im.alt = c.dataset.title; im.decoding = 'async';
+      // Schlägt das Laden fehl (kurzer Netz-Aussetzer), bis zu 3× neu versuchen statt ein kaputtes Bild zu zeigen
+      let tries = 0;
+      im.addEventListener('error', () => {
+        if (!c.dataset.thumb || ++tries > 3) return;
+        setTimeout(() => { im.src = c.dataset.thumb + (c.dataset.thumb.includes('?') ? '&' : '?') + 'r=' + tries; }, 250 * tries);
+      });
       still2.before(im); layers.set(c, im);
     });
     still.remove(); still2.remove();

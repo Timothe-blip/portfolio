@@ -11,6 +11,26 @@ const setY = y => SC.scrollTo({ top: y, behavior: 'instant' });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash) window.scrollTo(0, 0);
 
+// Handy: Sprungmarken (#contact usw.) selbst anfahren und nicht in die Adresse schreiben.
+// Safari hält sonst bei <body> als Scroller die Sprungmarke fest und springt beim Hochscrollen
+// immer wieder zum Footer zurück.
+if (SCROLLER) {
+  const topOf = el => el.id === 'top' ? 0 : el.getBoundingClientRect().top + getY();
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    SC.scrollTo({ top: topOf(el), behavior: 'smooth' });
+  });
+  if (location.hash) {
+    const el = document.getElementById(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (el) window.addEventListener('load', () => setY(topOf(el)));
+  }
+}
+
 // Jahr im Footer
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -552,7 +572,7 @@ if (work) {
   // ---------- Handy ----------
   // Wie am Desktop: die Timeline folgt frei dem Scrollen (kein Einrasten pro Projekt).
   // Nur einmal wird abgefangen: rollt man mit Schwung vom Banner hinein, hält die Timeline am ersten Projekt
-  // (von unten aus About kommend am letzten). Zusätzlich lässt sich die Timeline seitlich wischen.
+  // Von unten (Footer/About) hoch gibt es keine Bremse – dort scrollt es frei. Zusätzlich lässt sich die Timeline seitlich wischen.
   if (IS_TOUCH) {
     const FLICK_VEL = 0.22;            // px/ms Fingergeschwindigkeit beim Loslassen
     const zoneTop = () => work.offsetTop, zoneEnd = () => work.offsetTop + scrubSpan().h;
@@ -596,16 +616,14 @@ if (work) {
       const { startInZone } = touch;
       touch = null;
       // Nur ein Schwung von außerhalb wird abgefangen; innerhalb der Timeline scrollt das iPhone ganz normal
-      if (!startInZone && Math.abs(vel) > FLICK_VEL) { catchDir = Math.sign(vel); catchUntil = performance.now() + 2500; }
+      if (!startInZone && vel > FLICK_VEL) { catchDir = 1; catchUntil = performance.now() + 2500; }
     }, { passive: true });
 
     SC.addEventListener('scroll', () => {
       const y = getY(), now = performance.now();
       if (catchDir && !touch && !glide && now < catchUntil && geo.length) {
-        const first = centerY(0), last = centerY(clips.length - 1);
-        const fromBelow = document.getElementById('about').offsetTop - window.innerHeight * 0.25;
-        if (catchDir > 0 && lastY < first && y >= first - segH * 0.35) { catchDir = 0; glideTo(first); }
-        else if (catchDir < 0 && lastY > last && y <= Math.max(fromBelow, last + segH * 0.35)) { catchDir = 0; glideTo(last, 650); }
+        const first = centerY(0);
+        if (lastY < first && y >= first - segH * 0.35) { catchDir = 0; glideTo(first); }
       }
       lastY = y;
     }, { passive: true });

@@ -8,15 +8,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // Header erst nach dem Video-Bereich einblenden
 const topbar = document.querySelector('.topbar');
 const heroEl = document.querySelector('.hero');
-const toTop = document.querySelector('.to-top');
-const toggleTopbar = () => {
-  const past = window.scrollY > heroEl.offsetHeight * 0.85;
-  topbar.classList.toggle('is-visible', past);
-  toTop?.classList.toggle('is-visible', past);   // kleines „Back to top“ unten links erscheint zusammen mit dem Header
-};
-// Beim Antippen sofort verschwinden lassen (nicht erst, wenn oben angekommen)
-toTop?.addEventListener('click', () => toTop.classList.add('is-leaving'));
-window.addEventListener('scroll', () => { if (window.scrollY < heroEl.offsetHeight * 0.85) toTop?.classList.remove('is-leaving'); }, { passive: true });
+const toggleTopbar = () => topbar.classList.toggle('is-visible', window.scrollY > heroEl.offsetHeight * 0.85);
 window.addEventListener('scroll', toggleTopbar, { passive: true });
 toggleTopbar();
 
@@ -374,7 +366,17 @@ if (work) {
     tgtPos = targetFromScroll();
     if (fingerScrub) { cancelAnimationFrame(anim); anim = null; curPos = tgtPos; render(curPos); return; }
     if (curPos === null) { curPos = tgtPos; render(curPos); return; }
+    if (IS_TOUCH) { touchIdle = 0; if (!anim) anim = requestAnimationFrame(touchStep); return; }
     if (!anim) anim = requestAnimationFrame(step);
+  }
+  // Handy: kein Nachziehen über Scroll-Ereignisse (die kommen beim schnellen Wischen unregelmäßig → Mikrosprünge),
+  // sondern in jedem Bild direkt die aktuelle Scrollposition lesen. Läuft weiter, solange sich etwas bewegt.
+  let touchIdle = 0;
+  function touchStep() {
+    if (gliding) { anim = null; return; }
+    const t = targetFromScroll();
+    if (Math.abs(t - curPos) > 0.05) { curPos = tgtPos = t; render(curPos); touchIdle = 0; } else touchIdle++;
+    anim = touchIdle < 30 ? requestAnimationFrame(touchStep) : null;
   }
 
   // Klick auf einen anderen Clip → dorthin scrollen; Klick auf den aktiven → Film öffnen

@@ -601,6 +601,9 @@ if (work) {
 
     window.addEventListener('touchstart', e => {
       cancelAnimationFrame(glide); glide = null; catchDir = 0; unlockMomentum();
+      // Läuft noch der Nachlauf vom Wischen auf der Timeline, stoppt jede neue Berührung ihn –
+      // auch außerhalb der Timeline. Sonst ziehen Nachlauf und Finger gegeneinander (Zittern nach Enliven).
+      cancelAnimationFrame(inertia); inertia = null; fingerScrub = false;
       const y = e.touches[0].clientY;
       touch = { samples: [[e.timeStamp, y]], startInZone: inZone(getY()) };
     }, { passive: true });

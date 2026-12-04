@@ -601,19 +601,24 @@ if (work) {
       lastY = y;
     }, { passive: true });
 
-    // Seitlich wischen auf der Timeline: verschiebt sie wie ein Scrubben (mit Nachlauf).
-    // touch-action: pan-y (CSS) überlässt die Senkrechte dem iPhone, die Waagerechte übernimmt das Skript.
+    // Wischen auf der Timeline: waagerecht verschiebt sie wie ein Scrubben, senkrecht scrollt die Seite – beides mit Nachlauf.
+    // touch-action: none (CSS): das iPhone scrollt hier nicht selbst. Sonst startet es bei der kleinsten senkrechten
+    // Abweichung des Fingers sein eigenes Scrollen, liefert kaum noch Fingerbewegungen (Ruckeln) und zieht
+    // die Seite gegen das Wischen (wirkt spiegelverkehrt). Deshalb übernimmt das Skript hier beide Richtungen.
     let hz = null, inertia = null;
     const ratio = () => { const sp = scrubSpan(); return sp.h / sp.w; };   // Scrollweg pro Timeline-Pixel
-    const scrubBy = dx => {
-      const y = Math.min(Math.max(window.scrollY - dx * ratio(), zoneTop()), zoneEnd());
+    const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+    const moveBy = (axis, d) => {
+      const y = axis === 'x'
+        ? Math.min(Math.max(window.scrollY - d * ratio(), zoneTop()), zoneEnd())
+        : Math.min(Math.max(window.scrollY - d, 0), maxY());
       window.scrollTo({ top: y, behavior: 'instant' });   // ohne weiches CSS-Scrollen, sonst bremst jeder Schritt den vorigen aus
       fingerScrub = true; update();
     };
     viewport.addEventListener('touchstart', e => {
       cancelAnimationFrame(inertia); inertia = null; fingerScrub = false;
       const t = e.touches[0];
-      hz = { x0: t.clientX, y0: t.clientY, x: t.clientX, t: e.timeStamp, v: 0, axis: null };
+      hz = { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t: e.timeStamp, v: 0, axis: null };
     }, { passive: true });
     viewport.addEventListener('touchmove', e => {
       if (!hz) return;
@@ -623,25 +628,28 @@ if (work) {
         if (ax < 6 && ay < 6) return;
         hz.axis = ax > ay ? 'x' : 'y';
       }
-      if (hz.axis !== 'x') return;
-      const dx = t.clientX - hz.x, dt = Math.max(e.timeStamp - hz.t, 8);
-      hz.v = 0.6 * hz.v + 0.4 * dx / dt; hz.x = t.clientX; hz.t = e.timeStamp;
-      scrubBy(dx);
+      const p = hz.axis === 'x' ? t.clientX : t.clientY, d = p - hz[hz.axis], dt = Math.max(e.timeStamp - hz.t, 8);
+      hz.v = 0.6 * hz.v + 0.4 * d / dt; hz[hz.axis] = p; hz.t = e.timeStamp;
+      moveBy(hz.axis, d);
     }, { passive: true });
-    viewport.addEventListener('touchend', e => {
+    const endTouch = e => {
       if (!hz) return;
-      // Nachlauf nur bei echtem Schwung: hat der Finger vor dem Loslassen stillgehalten, bleibt die Timeline stehen
-      let v = hz.axis === 'x' && e.timeStamp - hz.t < 80 ? hz.v : 0; hz = null;
+      const axis = hz.axis;
+      // Nachlauf nur bei echtem Schwung: hat der Finger vor dem Loslassen stillgehalten, bleibt alles stehen
+      let v = axis && e.timeStamp - hz.t < 80 ? hz.v : 0; hz = null;
       if (Math.abs(v) < 0.05) { fingerScrub = false; return; }
+      const decay = axis === 'x' ? 0.94 : 0.965;   // senkrecht etwas länger, wie das normale iPhone-Scrollen
       let last = performance.now();
       const tick = now => {
         const dt = now - last; last = now;
-        scrubBy(v * dt); v *= Math.pow(0.94, dt / 16);
+        moveBy(axis, v * dt); v *= Math.pow(decay, dt / 16);
         inertia = Math.abs(v) > 0.02 ? requestAnimationFrame(tick) : null;
         if (!inertia) fingerScrub = false;
       };
       inertia = requestAnimationFrame(tick);
-    }, { passive: true });
+    };
+    viewport.addEventListener('touchend', endTouch, { passive: true });
+    viewport.addEventListener('touchcancel', endTouch, { passive: true });
   }
 
   // Nach dem Schließen eines Films: Timeline-Bereich zurücksetzen und neu berechnen

@@ -328,7 +328,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tl-viewer.is-offline .vw-play { display: none; }
 
 /* Timeline */
-.tl-viewport { position: relative; flex: none; touch-action: pan-y; }
+.tl-viewport { position: relative; flex: none; }
+/* Handy: auf der Timeline scrollt das Skript selbst (waagerecht und senkrecht), nicht das iPhone – siehe main.js */
+@media (pointer: coarse) { .tl-viewport { touch-action: none; } }
 /* Handy: Clips sind nicht antippbar – die Timeline wird nur gewischt/gescrollt */
 @media (pointer: coarse) {
   .tl-viewport .clip { pointer-events: none; -webkit-tap-highlight-color: transparent; }

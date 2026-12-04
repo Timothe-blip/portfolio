@@ -111,6 +111,12 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; scrollbar-gutter: stable; }
+/* Handy: <body> ist der Scrollbereich, nicht das Fenster – so klappt Safari die Adressleiste beim
+   Richtungswechsel nicht ständig auf und zu (das ließ die Timeline ruckeln). Siehe SCROLLER in main.js. */
+@media (pointer: coarse) {
+  html { height: 100%; overflow: hidden; }
+  body { height: 100%; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; }
+}
 body {
   background: var(--paper);
   color: var(--ink);

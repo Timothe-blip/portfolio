@@ -1,3 +1,12 @@
+// Handy: die Seite scrollt in <body> statt im ganzen Fenster (CSS: @media (pointer: coarse)).
+// Sonst klappt Safari bei jedem Richtungswechsel die Adressleiste auf/zu und meldet währenddessen
+// die Scrollposition nur ~10× pro Sekunde → die Timeline ruckelt. Desktop: unverändert das Fenster.
+const SCROLLER = window.matchMedia('(pointer: coarse)').matches ? document.body : null;
+const SC = SCROLLER || window;                                   // hier kommen die Scroll-Ereignisse an
+const SCROLL_ROOT = SCROLLER || document.documentElement;        // dieses Element scrollt
+const getY = () => SCROLLER ? SCROLLER.scrollTop : window.scrollY;
+const setY = y => SC.scrollTo({ top: y, behavior: 'instant' });
+
 // Nach dem Neuladen immer oben starten (Browser merken sich sonst die Scrollposition)
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash) window.scrollTo(0, 0);
@@ -8,8 +17,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // Header erst nach dem Video-Bereich einblenden
 const topbar = document.querySelector('.topbar');
 const heroEl = document.querySelector('.hero');
-const toggleTopbar = () => topbar.classList.toggle('is-visible', window.scrollY > heroEl.offsetHeight * 0.85);
-window.addEventListener('scroll', toggleTopbar, { passive: true });
+const toggleTopbar = () => topbar.classList.toggle('is-visible', getY() > heroEl.offsetHeight * 0.85);
+SC.addEventListener('scroll', toggleTopbar, { passive: true });
 toggleTopbar();
 
 // ---------- Video-Lightbox ----------
@@ -339,10 +348,10 @@ if (work) {
   const scrubScrollFor = p => { const s = scrubSpan(); return work.offsetTop + (p - s.x0) / s.w * s.h; };
   function targetFromScroll() {
     if (SCRUB) {
-      const s = scrubSpan(), y = Math.min(Math.max(window.scrollY - work.offsetTop, 0), s.h);
+      const s = scrubSpan(), y = Math.min(Math.max(getY() - work.offsetTop, 0), s.h);
       return s.x0 + y / s.h * s.w;
     }
-    const y = Math.min(Math.max(window.scrollY - work.offsetTop, 0), segH * clips.length - 0.001);
+    const y = Math.min(Math.max(getY() - work.offsetTop, 0), segH * clips.length - 0.001);
     const i = Math.min(Math.max(Math.floor(y / segH), 0), geo.length - 1), t = Math.min(Math.max((y - i * segH) / segH, 0), 1);
     return geo[i].x + hold(t) * geo[i].w;
   }
@@ -549,21 +558,21 @@ if (work) {
     const zoneTop = () => work.offsetTop, zoneEnd = () => work.offsetTop + scrubSpan().h;
     const inZone = y => y >= zoneTop() - 1 && y <= zoneEnd() + 1;
     const centerY = i => scrubScrollFor(geo[i].x + geo[i].w / 2);
-    let touch = null, glide = null, catchDir = 0, catchUntil = 0, lastY = window.scrollY;
+    let touch = null, glide = null, catchDir = 0, catchUntil = 0, lastY = getY();
 
     // Den eingebauten Schwung des iPhones stoppen, damit die Timeline am Projekt stehen bleibt
-    const root = document.documentElement;
+    const root = SCROLL_ROOT;
     const lockMomentum = () => { root.style.overflowY = 'hidden'; };
     const unlockMomentum = () => { root.style.overflowY = ''; };
 
     const glideTo = (y, dur = 520) => {
       cancelAnimationFrame(glide);
       lockMomentum();
-      const from = window.scrollY, dist = y - from, t0 = performance.now();
+      const from = getY(), dist = y - from, t0 = performance.now();
       const ease = k => 1 - Math.pow(1 - k, 3);
       const tick = now => {
         const k = Math.min((now - t0) / dur, 1);
-        window.scrollTo({ top: from + dist * ease(k), behavior: 'instant' });
+        setY(from + dist * ease(k));
         if (k < 1) glide = requestAnimationFrame(tick);
         else { glide = null; unlockMomentum(); }
       };
@@ -573,7 +582,7 @@ if (work) {
     window.addEventListener('touchstart', e => {
       cancelAnimationFrame(glide); glide = null; catchDir = 0; unlockMomentum();
       const y = e.touches[0].clientY;
-      touch = { samples: [[e.timeStamp, y]], startInZone: inZone(window.scrollY) };
+      touch = { samples: [[e.timeStamp, y]], startInZone: inZone(getY()) };
     }, { passive: true });
     window.addEventListener('touchmove', e => {
       if (!touch) return;
@@ -590,8 +599,8 @@ if (work) {
       if (!startInZone && Math.abs(vel) > FLICK_VEL) { catchDir = Math.sign(vel); catchUntil = performance.now() + 2500; }
     }, { passive: true });
 
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY, now = performance.now();
+    SC.addEventListener('scroll', () => {
+      const y = getY(), now = performance.now();
       if (catchDir && !touch && !glide && now < catchUntil && geo.length) {
         const first = centerY(0), last = centerY(clips.length - 1);
         const fromBelow = document.getElementById('about').offsetTop - window.innerHeight * 0.25;
@@ -607,12 +616,12 @@ if (work) {
     // die Seite gegen das Wischen (wirkt spiegelverkehrt). Deshalb übernimmt das Skript hier beide Richtungen.
     let hz = null, inertia = null;
     const ratio = () => { const sp = scrubSpan(); return sp.h / sp.w; };   // Scrollweg pro Timeline-Pixel
-    const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+    const maxY = () => SCROLL_ROOT.scrollHeight - SCROLL_ROOT.clientHeight;
     const moveBy = (axis, d) => {
       const y = axis === 'x'
-        ? Math.min(Math.max(window.scrollY - d * ratio(), zoneTop()), zoneEnd())
-        : Math.min(Math.max(window.scrollY - d, 0), maxY());
-      window.scrollTo({ top: y, behavior: 'instant' });   // ohne weiches CSS-Scrollen, sonst bremst jeder Schritt den vorigen aus
+        ? Math.min(Math.max(getY() - d * ratio(), zoneTop()), zoneEnd())
+        : Math.min(Math.max(getY() - d, 0), maxY());
+      setY(y);   // ohne weiches CSS-Scrollen, sonst bremst jeder Schritt den vorigen aus
       fingerScrub = true; update();
     };
     viewport.addEventListener('touchstart', e => {
@@ -661,7 +670,7 @@ if (work) {
   // Sicherheitsnetz: die Seite darf nie seitlich verschoben sein
   window.addEventListener('scroll', () => { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });
 
-  window.addEventListener('scroll', update, { passive: true });
+  SC.addEventListener('scroll', update, { passive: true });
   // Nur bei echter Größenänderung neu berechnen (nicht wenn am Handy die Adressleiste ein-/ausfährt)
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== lastW || !segH) { lastW = window.innerWidth; layout(); } });

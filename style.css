@@ -330,7 +330,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Timeline */
 .tl-viewport { position: relative; flex: none; touch-action: pan-y; }
 /* Handy: Clips sind nicht antippbar – die Timeline wird nur gewischt/gescrollt */
-@media (pointer: coarse) { .tl-viewport .clip { pointer-events: none; -webkit-tap-highlight-color: transparent; } }
+@media (pointer: coarse) {
+  .tl-viewport .clip { pointer-events: none; -webkit-tap-highlight-color: transparent; }
+  /* Handy: Clipwechsel ohne Überblendung – sonst muss der ganze Streifen in jedem Bild neu gezeichnet werden (Ruckeln) */
+  .tl-viewport .clip, .tl-viewport .clip-frames { transition: none; }
+}
 .tl-track { position: relative; display: flex; gap: 3px; width: max-content; padding-top: 28px; will-change: transform; }
 .tl-ruler {
   position: absolute; left: 0; right: 0; top: 0; height: 20px; border-bottom: 1px solid var(--line);

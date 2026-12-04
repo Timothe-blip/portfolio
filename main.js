@@ -219,7 +219,9 @@ if (work) {
   function afterSwitch(c) {
     viewer.classList.toggle('is-offline', c.dataset.status === 'in-post');
     if (!c.dataset.preview) return;
-    if (vVideo.getAttribute('src') !== c.dataset.preview) { vVideo.src = c.dataset.preview; vVideo.load(); }
+    // Handy: Vorschau-Video erst laden, wenn man auf dem Clip stehen bleibt (in scheduleVideo) –
+    // nicht bei jedem Clip, über den man nur hinwegscrollt (das kostet sonst Leistung → Ruckeln)
+    if (!IS_TOUCH && vVideo.getAttribute('src') !== c.dataset.preview) { vVideo.src = c.dataset.preview; vVideo.load(); }
     scheduleVideo();
   }
   function showInViewer(c) {
@@ -295,11 +297,18 @@ if (work) {
     clearTimeout(viewer._v);
     if (!viewerVisible || !active?.dataset.preview) return;
     const c = active;
-    viewer._v = setTimeout(() => {
+    // Handy: erst nach kurzem Stehenbleiben laden, dann wie gewohnt nach THUMB_HOLD abspielen
+    if (IS_TOUCH) viewer._v = setTimeout(() => {
+      if (active !== c || !viewerVisible) return;
+      if (vVideo.getAttribute('src') !== c.dataset.preview) { vVideo.src = c.dataset.preview; vVideo.load(); }
+      viewer._v = setTimeout(play, THUMB_HOLD - 250);
+    }, 250);
+    else viewer._v = setTimeout(play, THUMB_HOLD);
+    function play() {
       if (active !== c || !viewerVisible || !lightbox.hidden) return;
       vVideo.currentTime = 0;
       vVideo.play().then(() => viewer.classList.add('has-video')).catch(() => {});
-    }, THUMB_HOLD);
+    }
   }
   new IntersectionObserver(([en]) => {
     viewerVisible = en.intersectionRatio >= 0.75;

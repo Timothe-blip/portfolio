@@ -137,8 +137,8 @@ if (work) {
   // Halten in der Clipmitte: am Handy deutlich (2.6), am Desktop kaum (das Weiterspringen macht dort der schnelle Wisch),
   // damit die Timeline beim langsamen Scrollen fast direkt dem Mausrad folgt.
   const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;
-  // Desktop = "Scrub": kein Einrasten, Timeline folgt gleichmäßig und weich
-  const SCRUB = !IS_TOUCH;
+  // "Scrub" (Desktop und Handy): kein Einrasten, Timeline folgt gleichmäßig und weich dem Scrollen
+  const SCRUB = true;
   const HOLD_EXP = IS_TOUCH ? 2.6 : (SCRUB ? 1 : 1.15);
   const hold = t => 0.5 + 0.5 * Math.sign(t - 0.5) * Math.pow(Math.abs(2 * t - 1), HOLD_EXP);
 
@@ -320,7 +320,7 @@ if (work) {
 
   // Scrollen gibt nur das Ziel vor; die Timeline gleitet weich dorthin (gleich weich mit Maus, Trackpad und Finger)
   // Glättung: Handy 0.14 (weich), Desktop 0.6 (fast direkt)
-  const LERP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (IS_TOUCH ? 0.14 : (SCRUB ? 0.35 : 0.6));
+  const LERP = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (IS_TOUCH ? 0.3 : (SCRUB ? 0.35 : 0.6));
   let curPos = null, tgtPos = 0, anim = null, gliding = false;
   // Scrub-Variante: Scrollweg und Timeline gleichmäßig verknüpft (lange Clips = mehr Scrollweg),
   // damit sich das Tempo beim Übergang zwischen kurzen und langen Clips nicht ändert.
@@ -366,7 +366,9 @@ if (work) {
   }
 
   // Klick auf einen anderen Clip → dorthin scrollen; Klick auf den aktiven → Film öffnen
+  // Handy: Tippen auf die Timeline macht nichts (kein Film, kein Springen) – nur Scrollen und Wischen
   clips.forEach((c, i) => c.addEventListener('click', e => {
+    if (IS_TOUCH) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     if (c === active) return;
     e.stopImmediatePropagation();
     const top = SCRUB ? scrubScrollFor(geo[i].x + geo[i].w / 2) : work.offsetTop + segH * (i + 0.5);
@@ -515,139 +517,104 @@ if (work) {
     }, { passive: false });
   }
 
-  if (window.matchMedia('(pointer: coarse)').matches) {
+  // ---------- Handy ----------
+  // Wie am Desktop: die Timeline folgt frei dem Scrollen (kein Einrasten pro Projekt).
+  // Nur einmal wird abgefangen: rollt man mit Schwung vom Banner hinein, hält die Timeline am ersten Projekt
+  // (von unten aus About kommend am letzten). Zusätzlich lässt sich die Timeline seitlich wischen.
+  if (IS_TOUCH) {
     const FLICK_VEL = 0.22;            // px/ms Fingergeschwindigkeit beim Loslassen
-    const FLICK_DIST = 24, FLICK_TIME = 260; // oder: kurzer, schneller Wisch (px in ms)
-    const centerOf = i => work.offsetTop + segH * (i + 0.5);
-    const inZone = y => y >= work.offsetTop - 1 && y <= work.offsetTop + segH * clips.length;
+    const zoneTop = () => work.offsetTop, zoneEnd = () => work.offsetTop + scrubSpan().h;
+    const inZone = y => y >= zoneTop() - 1 && y <= zoneEnd() + 1;
+    const centerY = i => scrubScrollFor(geo[i].x + geo[i].w / 2);
     let touch = null, glide = null, catchDir = 0, catchUntil = 0, lastY = window.scrollY;
 
-    // Den eingebauten Schwung des iPhones stoppen, damit nur EINE Bewegung zum Ziel läuft.
-    // (overflow:hidden beendet den Schwung sofort; per Skript lässt sich trotzdem weiterscrollen.)
+    // Den eingebauten Schwung des iPhones stoppen, damit die Timeline am Projekt stehen bleibt
     const root = document.documentElement;
-    // nur senkrecht sperren – seitlich bleibt die Seite unverschiebbar (overflow-x: clip)
     const lockMomentum = () => { root.style.overflowY = 'hidden'; };
     const unlockMomentum = () => { root.style.overflowY = ''; };
 
-    const glideTo = (y, dur = 420) => {
+    const glideTo = (y, dur = 520) => {
       cancelAnimationFrame(glide);
       lockMomentum();
       const from = window.scrollY, dist = y - from, t0 = performance.now();
       const ease = k => 1 - Math.pow(1 - k, 3);
       const tick = now => {
         const k = Math.min((now - t0) / dur, 1);
-        window.scrollTo(0, from + dist * ease(k));
+        window.scrollTo({ top: from + dist * ease(k), behavior: 'instant' });
         if (k < 1) glide = requestAnimationFrame(tick);
         else { glide = null; unlockMomentum(); }
       };
       glide = requestAnimationFrame(tick);
     };
-
-    // Aus der Timeline hinaus (nach About bzw. zum Banner): startet mit der Geschwindigkeit des Fingers
-    // und bremst weich ab – kein plötzlicher Ruck beim Loslassen.
-    const glideOut = (y, vel) => {
-      cancelAnimationFrame(glide);
-      lockMomentum();
-      const from = window.scrollY, dist = y - from, t0 = performance.now();
-      const v = Math.max(Math.abs(vel), 0.3);
-      const dur = Math.min(Math.max(1.6 * Math.abs(dist) / v, 650), 1300);
-      const m0 = Math.min(v * dur, 2.4 * Math.abs(dist)) * Math.sign(dist);   // Startschwung, ohne Überschießen
-      const curve = k => (k * k * k - 2 * k * k + k) * m0 + (-2 * k * k * k + 3 * k * k) * dist;
-      const tick = now => {
-        const k = Math.min((now - t0) / dur, 1);
-        window.scrollTo(0, from + curve(k));
-        if (k < 1) glide = requestAnimationFrame(tick);
-        else { glide = null; unlockMomentum(); }
-      };
-      glide = requestAnimationFrame(tick);
-    };
-
-    // Wisch innerhalb der Timeline: die TIMELINE gleitet auf einer Abbremskurve (schnell los, weich aus),
-    // unabhängig vom "Halten" in der Clipmitte. Die Scrollposition wird passend mitgeführt.
-    const holdInv = h => 0.5 + 0.5 * Math.sign(h - 0.5) * Math.pow(Math.abs(2 * h - 1), 1 / 2.6);
-    const scrollForPos = p => {
-      let i = geo.findIndex(g => p < g.x + g.w);
-      if (i < 0) i = geo.length - 1;
-      const g = geo[i], h = Math.min(Math.max((p - g.x) / g.w, 0), 1);
-      return work.offsetTop + segH * (i + holdInv(h));
-    };
-    const glideToClip = i => {
-      cancelAnimationFrame(glide);
-      lockMomentum();
-      cancelAnimationFrame(anim); anim = null;
-      const from = curPos ?? targetFromScroll(), to = geo[i].x + geo[i].w / 2;
-      const t0 = performance.now(), dur = 460;
-      const ease = k => 1 - Math.pow(1 - k, 3);      // schnell los, sanft auslaufen
-      gliding = true;
-      const tick = now => {
-        const k = Math.min((now - t0) / dur, 1);
-        const p = from + (to - from) * ease(k);
-        curPos = tgtPos = p; render(p);
-        window.scrollTo(0, scrollForPos(p));
-        if (k < 1) { glide = requestAnimationFrame(tick); return; }
-        // Ende: Position festsetzen und verspätete Scroll-Meldungen vom iPhone kurz ignorieren,
-        // sonst springt die Timeline kurz an den Clipanfang und wieder zurück.
-        const finalY = scrollForPos(to);
-        glide = null; unlockMomentum();
-        window.scrollTo(0, finalY);
-        curPos = tgtPos = to; render(to);
-        settle = setTimeout(() => { gliding = false; window.scrollTo(0, finalY); }, 250);
-      };
-      glide = requestAnimationFrame(tick);
-    };
-    let settle = null;
 
     window.addEventListener('touchstart', e => {
-      clearTimeout(settle);
-      cancelAnimationFrame(glide); glide = null; gliding = false; catchDir = 0; unlockMomentum();
-      const y = e.touches[0].clientY, sy = window.scrollY;
-      touch = { y0: y, t0: e.timeStamp, samples: [[e.timeStamp, y]],
-                startIdx: Math.min(Math.max(Math.floor((sy - work.offsetTop) / segH), 0), clips.length - 1),
-                startInZone: inZone(sy) };
+      cancelAnimationFrame(glide); glide = null; catchDir = 0; unlockMomentum();
+      const y = e.touches[0].clientY;
+      touch = { samples: [[e.timeStamp, y]], startInZone: inZone(window.scrollY) };
     }, { passive: true });
-
     window.addEventListener('touchmove', e => {
       if (!touch) return;
       touch.samples.push([e.timeStamp, e.touches[0].clientY]);
       if (touch.samples.length > 6) touch.samples.shift();
     }, { passive: true });
-
-    window.addEventListener('touchend', e => {
+    window.addEventListener('touchend', () => {
       if (!touch || !lightbox.hidden) { touch = null; return; }
       const sm = touch.samples, [tA, yA] = sm[0], [tB, yB] = sm[sm.length - 1];
       const vel = (yA - yB) / Math.max(tB - tA, 1);           // >0 = Finger nach oben = vorwärts
-      const total = touch.y0 - yB, dur = e.timeStamp - touch.t0;
-      const { startIdx, startInZone } = touch;
+      const { startInZone } = touch;
       touch = null;
-      const flick = Math.abs(vel) > FLICK_VEL || (Math.abs(total) > FLICK_DIST && dur < FLICK_TIME);
-      if (!flick) return;
-      const dir = Math.sign(vel) || Math.sign(total), y = window.scrollY;
-      if (startInZone && inZone(y)) {
-        // Genau ein Projekt weiter/zurück – gezählt ab dem Projekt beim Aufsetzen des Fingers
-        const next = startIdx + dir;
-        if (next >= 0 && next < clips.length) glideToClip(next);
-        // Aus dem ersten Clip zurück: weich zum Banner.
-        // Aus dem letzten Clip heraus: nichts tun – das iPhone scrollt ganz normal mit seinem eigenen Schwung weiter.
-        else if (next < 0) glideOut(0, vel);
-      } else {
-        // Schwung von außen: beim Hineinrollen am ersten (bzw. letzten) Projekt abfangen
-        catchDir = dir; catchUntil = performance.now() + 2500;
-      }
+      // Nur ein Schwung von außerhalb wird abgefangen; innerhalb der Timeline scrollt das iPhone ganz normal
+      if (!startInZone && Math.abs(vel) > FLICK_VEL) { catchDir = Math.sign(vel); catchUntil = performance.now() + 2500; }
     }, { passive: true });
 
-    let lastT = performance.now(), scrollVel = 0;
     window.addEventListener('scroll', () => {
       const y = window.scrollY, now = performance.now();
-      scrollVel = 0.6 * scrollVel + 0.4 * (y - lastY) / Math.max(now - lastT, 8);
-      if (catchDir && !touch && !glide && now < catchUntil) {
-        const first = centerOf(0), last = centerOf(clips.length - 1);
-        // Von unten (About) kommend: schon abfangen, sobald der Abstand über About sichtbar wird –
-        // sonst endet der Schwung im leeren Bereich, bevor die Timeline erreicht ist.
+      if (catchDir && !touch && !glide && now < catchUntil && geo.length) {
+        const first = centerY(0), last = centerY(clips.length - 1);
         const fromBelow = document.getElementById('about').offsetTop - window.innerHeight * 0.25;
         if (catchDir > 0 && lastY < first && y >= first - segH * 0.35) { catchDir = 0; glideTo(first); }
-        else if (catchDir < 0 && lastY > last && y <= Math.max(fromBelow, last + segH * 0.35)) { catchDir = 0; glideOut(last, scrollVel); }
+        else if (catchDir < 0 && lastY > last && y <= Math.max(fromBelow, last + segH * 0.35)) { catchDir = 0; glideTo(last, 650); }
       }
-      lastY = y; lastT = now;
+      lastY = y;
+    }, { passive: true });
+
+    // Seitlich wischen auf der Timeline: verschiebt sie wie ein Scrubben (mit Nachlauf).
+    // touch-action: pan-y (CSS) überlässt die Senkrechte dem iPhone, die Waagerechte übernimmt das Skript.
+    let hz = null, inertia = null;
+    const ratio = () => { const sp = scrubSpan(); return sp.h / sp.w; };   // Scrollweg pro Timeline-Pixel
+    const scrubBy = dx => {
+      const y = Math.min(Math.max(window.scrollY - dx * ratio(), zoneTop()), zoneEnd());
+      window.scrollTo({ top: y, behavior: 'instant' });   // ohne weiches CSS-Scrollen, sonst bremst jeder Schritt den vorigen aus
+    };
+    viewport.addEventListener('touchstart', e => {
+      cancelAnimationFrame(inertia); inertia = null;
+      const t = e.touches[0];
+      hz = { x0: t.clientX, y0: t.clientY, x: t.clientX, t: e.timeStamp, v: 0, axis: null };
+    }, { passive: true });
+    viewport.addEventListener('touchmove', e => {
+      if (!hz) return;
+      const t = e.touches[0];
+      if (!hz.axis) {
+        const ax = Math.abs(t.clientX - hz.x0), ay = Math.abs(t.clientY - hz.y0);
+        if (ax < 6 && ay < 6) return;
+        hz.axis = ax > ay ? 'x' : 'y';
+      }
+      if (hz.axis !== 'x') return;
+      const dx = t.clientX - hz.x, dt = Math.max(e.timeStamp - hz.t, 8);
+      hz.v = 0.6 * hz.v + 0.4 * dx / dt; hz.x = t.clientX; hz.t = e.timeStamp;
+      scrubBy(dx);
+    }, { passive: true });
+    viewport.addEventListener('touchend', () => {
+      if (!hz) return;
+      let v = hz.axis === 'x' ? hz.v : 0; hz = null;
+      if (Math.abs(v) < 0.05) return;
+      let last = performance.now();
+      const tick = now => {
+        const dt = now - last; last = now;
+        scrubBy(v * dt); v *= Math.pow(0.94, dt / 16);
+        inertia = Math.abs(v) > 0.02 ? requestAnimationFrame(tick) : null;
+      };
+      inertia = requestAnimationFrame(tick);
     }, { passive: true });
   }
 

@@ -8,7 +8,15 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // Header erst nach dem Video-Bereich einblenden
 const topbar = document.querySelector('.topbar');
 const heroEl = document.querySelector('.hero');
-const toggleTopbar = () => topbar.classList.toggle('is-visible', window.scrollY > heroEl.offsetHeight * 0.85);
+const toTop = document.querySelector('.to-top');
+const toggleTopbar = () => {
+  const past = window.scrollY > heroEl.offsetHeight * 0.85;
+  topbar.classList.toggle('is-visible', past);
+  toTop?.classList.toggle('is-visible', past);   // kleines „Back to top“ unten links erscheint zusammen mit dem Header
+};
+// Beim Antippen sofort verschwinden lassen (nicht erst, wenn oben angekommen)
+toTop?.addEventListener('click', () => toTop.classList.add('is-leaving'));
+window.addEventListener('scroll', () => { if (window.scrollY < heroEl.offsetHeight * 0.85) toTop?.classList.remove('is-leaving'); }, { passive: true });
 window.addEventListener('scroll', toggleTopbar, { passive: true });
 toggleTopbar();
 
@@ -60,6 +68,8 @@ function closeVideo() {
 }
 
 document.querySelectorAll('[data-video]').forEach(card => {
+  // Handy: Clips in der Timeline öffnen keinen Film (nur Wischen/Scrollen)
+  if (card.classList.contains('clip') && window.matchMedia('(pointer: coarse)').matches) { card.tabIndex = -1; return; }
   card.addEventListener('click', () => openVideo(card));
   card.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVideo(card); }
@@ -358,9 +368,11 @@ if (work) {
     render(curPos);
     anim = Math.abs(tgtPos - curPos) > 0.5 ? requestAnimationFrame(step) : null;
   }
+  let fingerScrub = false;   // Handy: beim seitlichen Wischen folgt die Timeline 1:1 dem Finger (ohne Glättung)
   function update() {
     if (!geo.length || !segH || gliding) return;
     tgtPos = targetFromScroll();
+    if (fingerScrub) { cancelAnimationFrame(anim); anim = null; curPos = tgtPos; render(curPos); return; }
     if (curPos === null) { curPos = tgtPos; render(curPos); return; }
     if (!anim) anim = requestAnimationFrame(step);
   }
@@ -585,9 +597,10 @@ if (work) {
     const scrubBy = dx => {
       const y = Math.min(Math.max(window.scrollY - dx * ratio(), zoneTop()), zoneEnd());
       window.scrollTo({ top: y, behavior: 'instant' });   // ohne weiches CSS-Scrollen, sonst bremst jeder Schritt den vorigen aus
+      fingerScrub = true; update();
     };
     viewport.addEventListener('touchstart', e => {
-      cancelAnimationFrame(inertia); inertia = null;
+      cancelAnimationFrame(inertia); inertia = null; fingerScrub = false;
       const t = e.touches[0];
       hz = { x0: t.clientX, y0: t.clientY, x: t.clientX, t: e.timeStamp, v: 0, axis: null };
     }, { passive: true });
@@ -604,15 +617,17 @@ if (work) {
       hz.v = 0.6 * hz.v + 0.4 * dx / dt; hz.x = t.clientX; hz.t = e.timeStamp;
       scrubBy(dx);
     }, { passive: true });
-    viewport.addEventListener('touchend', () => {
+    viewport.addEventListener('touchend', e => {
       if (!hz) return;
-      let v = hz.axis === 'x' ? hz.v : 0; hz = null;
-      if (Math.abs(v) < 0.05) return;
+      // Nachlauf nur bei echtem Schwung: hat der Finger vor dem Loslassen stillgehalten, bleibt die Timeline stehen
+      let v = hz.axis === 'x' && e.timeStamp - hz.t < 80 ? hz.v : 0; hz = null;
+      if (Math.abs(v) < 0.05) { fingerScrub = false; return; }
       let last = performance.now();
       const tick = now => {
         const dt = now - last; last = now;
         scrubBy(v * dt); v *= Math.pow(0.94, dt / 16);
         inertia = Math.abs(v) > 0.02 ? requestAnimationFrame(tick) : null;
+        if (!inertia) fingerScrub = false;
       };
       inertia = requestAnimationFrame(tick);
     }, { passive: true });

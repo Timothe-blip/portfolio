@@ -194,6 +194,20 @@ if (work) {
     if (c.dataset.status === 'in-post') c.setAttribute('aria-disabled', 'true');
   });
 
+  // Footer: zeigt das Ende dieser Timeline – letzter Clip mit passendem Timecode, daneben der freie Platz.
+  // Der letzte Clip nimmt 34 % der Breite ein; daraus ergibt sich der Maßstab für die Zeitleiste.
+  {
+    const last = clips.at(-1), ct = document.querySelector('.ct-track');
+    if (ct && last) {
+      const img = ct.querySelector('.ct-last img'), label = ct.querySelector('.ct-last span');
+      if (last.dataset.thumb) img.src = last.dataset.thumb;
+      label.textContent = last.dataset.title;
+      const t0 = TC_START + last.tcStart, perPct = dur(last) / 34;
+      const marks = [[0, 'left:0'], [35, 'left:calc(35% + 12px)'], [67.5, 'left:67.5%'], [100, 'right:0']];
+      ct.querySelector('.ct-ruler').innerHTML = marks.map(([pct, pos]) => `<span style="${pos}">${fmt(t0 + pct * perPct, false)}</span>`).join('');
+    }
+  }
+
   let geo = [], active = null, segH = 0;
 
   function layout() {

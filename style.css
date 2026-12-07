@@ -235,21 +235,35 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Kontakt */
 .contact {
+  position: relative; isolation: isolate; overflow: hidden;
   margin-top: clamp(96px, 14vw, 200px);
   background: var(--ink); color: var(--paper);
-  padding: clamp(72px, 12vw, 160px) var(--gutter);
+  padding: clamp(120px, 16vw, 220px) var(--gutter) clamp(56px, 7vw, 96px);
 }
-.contact .muted { color: #9a968e; }
-.contact-big {
-  display: inline-block; margin: 18px 0 40px;
-  font-family: var(--display); font-weight: var(--display-weight); font-style: var(--display-style); text-transform: var(--display-case); letter-spacing: var(--display-track);
-  font-size: calc(clamp(40px, 9vw, 160px) * var(--display-scale)); line-height: .9; white-space: nowrap;
-  transition: color .25s;
+/* Hintergrundbild, nach unten abgedunkelt, damit Schrift und Timeline lesbar bleiben */
+.contact-bg { position: absolute; inset: 0; z-index: -2; object-position: 50% 40%; }
+.contact::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,12,14,.3), rgba(10,12,14,.88)); }
+/* Ende der Timeline: letzter Clip, Abspielkopf, daneben der freie Platz für das nächste Projekt */
+.ct-track { position: relative; height: 120px; margin: clamp(40px, 5vw, 56px) 0 40px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.25); }
+.ct-ruler { position: absolute; top: -24px; left: 0; right: 0; height: 16px; color: rgba(255,255,255,.6); font-size: 12px; letter-spacing: .06em; }
+.ct-ruler span { position: absolute; top: 0; white-space: nowrap; }
+.ct-clip { position: absolute; top: 26px; bottom: 0; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+.ct-last { left: 0; width: 34%; background: #3a4048; }
+.ct-last img { flex: 1; min-height: 0; opacity: .75; }
+.ct-last span { padding: 6px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.ct-next { left: 35%; width: 65%; border: 2px dashed #7fa8c2; background: rgba(127,168,194,.12); align-items: center; justify-content: center; text-align: center; padding: 0 14px; color: #cfe0ea; transition: background .25s, color .25s; }
+.ct-next span + span { margin-top: 4px; opacity: .8; }
+.ct-next:hover { background: rgba(127,168,194,.26); color: #fff; }
+.ct-head { position: absolute; left: 35%; top: -26px; bottom: -10px; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.ct-head::before { content: ""; position: absolute; top: 0; left: -7px; border: 8px solid transparent; border-top: 10px solid #fff; }
+@media (max-width: 760px) {
+  .ct-track { height: 96px; }
+  .ct-next { font-size: 11px; }
+  .ct-ruler span:nth-child(3) { display: none; }
 }
-.contact-big:hover { color: var(--accent); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 12px 32px; }
-.contact-links a { border-bottom: 1px solid #555; padding-bottom: 2px; }
-.contact-links a:hover { border-color: var(--accent); }
+.contact-links a { border-bottom: 1px solid rgba(255,255,255,.45); padding-bottom: 2px; }
+.contact-links a:hover { border-color: #7fa8c2; }
 
 .footer { display: flex; justify-content: space-between; padding: 20px var(--gutter); background: var(--ink); color: #9a968e; border-top: 1px solid #2a2a28; }
 
@@ -438,7 +452,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* Alle Stellen mit der Beschriftungs-Schrift: gleich breite Ziffern */
-.vw-tc, .clip-label, .tl-ruler span, .contact-meta, .footer, .topbar nav { font-variant-numeric: tabular-nums; }
+.vw-tc, .clip-label, .tl-ruler span, .ct-ruler, .contact-meta, .footer, .topbar nav { font-variant-numeric: tabular-nums; }
 
 /* About: Wort mit kleinem Clip beim Hover */
 .hover-clip { position: relative; color: var(--ink); cursor: default; outline: none; }
@@ -476,8 +490,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .about-text, .legal { color: var(--body-text); }
   /* Bereiche, die im hellen Modus schwarz sind, bleiben dunkel */
   .hero { background: #000; }
-  .contact { background: var(--surface); color: #fff; border-top: 1px solid var(--line); }
-  .contact-links a { border-color: #444b52; }
+  .contact { background: var(--surface); color: #fff; }
   .footer { background: #08090a; border-top-color: var(--line); }
   .footer a:hover { color: #fff; }
   .filters button.is-active { color: #0e1113; }

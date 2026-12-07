@@ -515,8 +515,24 @@ if (work) {
       dGlide = requestAnimationFrame(tick);
     };
 
+    // Seitlich wischen (Trackpad) über der Timeline: verschiebt die Timeline 1:1 wie ein Scrubben.
+    // Die Seite scrollt dafür passend mit; am Anfang und Ende der Timeline ist Schluss.
+    // preventDefault verhindert dabei die "Zurück"-Geste des Browsers.
+    const scrubSide = e => {
+      const dx = e.deltaX * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerWidth : 1);
+      if (Math.abs(dx) <= Math.abs(e.deltaY) || !e.target.closest('.tl-sticky')) return false;
+      if (!inZone(window.scrollY)) return false;
+      e.preventDefault();
+      if (dGlide || gliding) stopDeskGlide();
+      const first = geo[0].x, last = geo.at(-1).x + geo.at(-1).w;
+      const p = Math.min(Math.max(targetFromScroll() + dx, first), last - 0.5);
+      jump(Math.min(Math.max(scrollForPos(p), work.offsetTop), zoneEnd())); jumpDone();
+      return true;
+    };
+
     window.addEventListener('wheel', e => {
       if (!lightbox.hidden || e.ctrlKey) return;                 // Film offen / Zoom-Geste
+      if (scrubSide(e)) return;
       const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
       if (!dy) return;
       const y = window.scrollY, now = e.timeStamp, dir = Math.sign(dy);

@@ -411,7 +411,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cursor[data-kind="view"] { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: var(--ink); color: #fff; }
 .cursor[data-kind="offline"] { width: 60px; height: 60px; margin: -30px 0 0 -30px; background: var(--offline); color: #fff; }
 @media (hover: hover) and (pointer: fine) {
-  .tl-viewer, .clip { cursor: none; }
+  .tl-viewer { cursor: none; }
   .tl-viewer .vw-play { display: none; }
 }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }

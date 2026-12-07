@@ -725,7 +725,7 @@ if (work) {
   window.addEventListener('load', layout);
 }
 
-// ---------- Eigener Cursor über Viewer und Clips ----------
+// ---------- Eigener Cursor über dem Viewer ----------
 const cursor = document.querySelector('.cursor');
 if (cursor && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const label = cursor.querySelector('.cursor-label');
@@ -736,15 +736,10 @@ if (cursor && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     cursor.style.setProperty('--x', cx + 'px'); cursor.style.setProperty('--y', cy + 'px');
     raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.3 ? requestAnimationFrame(loop) : null;
   };
-  // Was zeigt der Cursor über welchem Element?
+  // Was zeigt der Cursor über welchem Element? Nur über dem Video – über der Timeline bleibt der normale Mauszeiger.
   const describe = el => {
     const v = el.closest('.tl-viewer');
     if (v) return v.classList.contains('is-offline') ? ['offline', 'In post'] : ['play', 'Play'];
-    const c = el.closest('.clip');
-    if (c) {
-      if (c.dataset.status === 'in-post') return ['offline', 'In post'];
-      return c.classList.contains('is-active') ? ['play', 'Play'] : ['view', 'View'];
-    }
     return null;
   };
   let lastEl = null;

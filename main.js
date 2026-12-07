@@ -127,6 +127,16 @@ if (bgVideo) {
   loadBanner();
   portraitMQ.addEventListener('change', loadBanner);
 
+  // Handy: Blockiert das iPhone das automatische Abspielen (z. B. im Stromsparmodus),
+  // startet das Video bei der ersten Berührung der Seite.
+  if (SCROLLER && !reduceMotion) {
+    const kick = () => {
+      if (!bgVideo.paused || !lightbox.hidden || getY() > heroEl.offsetHeight) return;
+      bgVideo.play().catch(() => {});
+    };
+    ['touchstart', 'touchend'].forEach(t => document.addEventListener(t, kick, { passive: true }));
+  }
+
   // Nur abspielen, solange der Startbereich sichtbar ist (spart Akku)
   new IntersectionObserver(([entry]) => {
     if (reduceMotion) return;

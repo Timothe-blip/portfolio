@@ -238,11 +238,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: relative; isolation: isolate; overflow: hidden;
   margin-top: clamp(96px, 14vw, 200px);
   background: var(--ink); color: var(--paper);
-  padding: clamp(120px, 16vw, 220px) var(--gutter) clamp(56px, 7vw, 96px);
+  padding: clamp(72px, 12vw, 160px) var(--gutter) clamp(56px, 7vw, 96px);
 }
-/* Hintergrundbild, nach unten abgedunkelt, damit Schrift und Timeline lesbar bleiben */
+/* Optionales Hintergrundbild (.contact-bg in index.html), nach unten abgedunkelt */
 .contact-bg { position: absolute; inset: 0; z-index: -2; object-position: 50% 40%; }
-.contact::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,12,14,.3), rgba(10,12,14,.88)); }
+.contact:has(.contact-bg)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,12,14,.3), rgba(10,12,14,.88)); }
 /* Ende der Timeline: letzter Clip, Abspielkopf, daneben der freie Platz für das nächste Projekt */
 .ct-track { position: relative; height: 120px; margin: clamp(40px, 5vw, 56px) 0 40px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.25); }
 .ct-ruler { position: absolute; top: -24px; left: 0; right: 0; height: 16px; color: rgba(255,255,255,.6); font-size: 12px; letter-spacing: .06em; }

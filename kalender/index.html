@@ -133,8 +133,7 @@
         const m = first.getMonth();
         title.textContent = `${MONTHS[m]} ${first.getFullYear()}`;
         const start = addDays(first, -((first.getDay() + 6) % 7));
-        const last = new Date(first.getFullYear(), m + 1, 0);
-        const weeks = Math.ceil((((first.getDay() + 6) % 7) + last.getDate()) / 7);
+        const weeks = 6; // immer 6 Zeilen, damit die Seite beim Blättern gleich hoch bleibt
         let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => `<span class="m-wd mono">${w}</span>`).join('');
         for (let i = 0; i < weeks * 7; i++) {
           const d = addDays(start, i), k = key(d), col = i % 7;

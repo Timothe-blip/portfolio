@@ -64,7 +64,7 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Kalenderwochen mit Auslastung (Mo–Fr zählen, Wochenende nur angezeigt)
+    // Kalenderwochen mit Auslastung: "Booked", sobald höchstens noch 1 Werktag (Mo–Fr) frei ist
     (() => {
       const box = document.querySelector('.weeks'), list = box.querySelector('.weeks-list');
       const WEEKS = 12;
@@ -85,19 +85,21 @@
         let html = '';
         for (let w = 0; w < WEEKS; w++) {
           const start = addDays(monday, w * 7), end = addDays(start, 6);
-          let booked = 0, days = '';
+          let booked = 0, freeWd = 0, days = '';
           for (let i = 0; i < 7; i++) {
             const d = addDays(start, i), k = key(d), b = busy.has(k);
-            if (b && i < 5) booked++;
+            if (b) booked++;
+            else if (i < 5) freeWd++;
             const c = [b ? 'b' : '', i > 4 ? 'we' : '', k < todayKey ? 'past' : '', k === todayKey ? 'today' : ''].join(' ').trim();
             days += `<i class="${c}" title="${d.getDate()} ${MON[d.getMonth()]}${b ? ' · booked' : ''}"></i>`;
           }
-          const pct = Math.round(booked / 5 * 100);
-          const state = pct === 0 ? 'Open' : pct === 100 ? 'Booked' : 'Partly booked';
+          const full = freeWd <= 1; // höchstens 1 freier Werktag = ausgebucht
+          const state = booked === 0 ? 'Open' : full ? 'Booked' : 'Partly booked';
+          const pct = booked === 0 ? 0 : full ? 100 : Math.max(10, (5 - freeWd) * 20);
           const range = start.getMonth() === end.getMonth()
             ? `${MON[start.getMonth()]} ${start.getDate()}–${end.getDate()}`
             : `${MON[start.getMonth()]} ${start.getDate()} – ${MON[end.getMonth()]} ${end.getDate()}`;
-          html += `<li class="wk${w === 0 ? ' now' : ''} ${pct === 0 ? 'free' : pct === 100 ? 'full' : 'part'}">
+          html += `<li class="wk${w === 0 ? ' now' : ''} ${booked === 0 ? 'free' : full ? 'full' : 'part'}">
             <span class="wk-name"><b>Week ${isoWeek(start)}</b><span class="mono">${range}</span></span>
             <span class="wk-days" aria-hidden="true">${days}</span>
             <span class="wk-load"><span class="wk-bar"><span style="width:${pct}%"></span></span><span class="wk-state mono">${state}</span></span>

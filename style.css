@@ -500,3 +500,50 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .cursor[data-kind="view"] { background: var(--ink); color: #0e1113; }
   .hover-clip video { box-shadow: 0 12px 32px rgba(0,0,0,.6); }
 }
+
+/* ============ Kalender-Seite (/kalender) ============ */
+.cal-page { max-width: 1040px; }
+.cal-intro { margin-bottom: 36px; max-width: 60ch; }
+.weeks { margin-bottom: 56px; }
+.weeks-head, .wk { display: grid; grid-template-columns: minmax(150px, 1.2fr) 190px minmax(160px, 1fr); align-items: center; gap: 24px; }
+.weeks-head { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.weeks-list { list-style: none; padding: 0 !important; margin: 0 !important; }
+.wk { padding: 12px 0; border-bottom: 1px solid var(--line); margin: 0 !important; }
+.wk-name { display: flex; align-items: baseline; gap: 12px; }
+.wk-name b { color: var(--ink); font-weight: 600; min-width: 64px; }
+.wk-name .mono { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk.now .wk-name b::after { content: "now"; margin-left: 8px; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--offline); }
+.wk-days, .wk-days-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wk-days-head i { font-style: normal; text-align: center; }
+.wk-days i { height: 18px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); }
+.wk-days i.we { opacity: .55; }
+.wk-days i.b { background: var(--ink); box-shadow: none; }
+.wk-days i.past { opacity: .3; }
+.wk-days i.today { box-shadow: inset 0 0 0 1px var(--ink), 0 2px 0 0 var(--offline); }
+.wk-load { display: flex; align-items: center; gap: 12px; }
+.wk-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.wk-bar span { display: block; height: 100%; background: var(--ink); }
+.wk-state { font-size: 12px; min-width: 112px; color: var(--muted); }
+.wk.free .wk-state { color: #3e6d8a; }
+.wk.full .wk-state { color: var(--ink); }
+.cal-sub { margin-top: 0 !important; }
+.cal-frame { position: relative; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: #fff; height: clamp(480px, 60vh, 680px); }
+.cal-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cal-consent { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; background: var(--paper); }
+.cal-consent p { max-width: 44ch; font-size: 13px; color: var(--muted); }
+.cal-load { padding: 14px 22px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.cal-load:hover { background: var(--ink); color: var(--paper); }
+@media (max-width: 760px) {
+  .weeks-head { display: none; }
+  .wk { grid-template-columns: 1fr auto; row-gap: 10px; column-gap: 16px; }
+  .wk-name { flex-direction: column; gap: 2px; }
+  .wk-days { width: 150px; }
+  .wk-load { grid-column: 1 / -1; }
+  .cal-frame { height: 520px; }
+}
+@media (prefers-color-scheme: dark) {
+  .wk.free .wk-state { color: #7fa8c2; }
+  /* Google bietet keinen dunklen Kalender – im Dark Mode farblich umkehren */
+  .cal-frame iframe { filter: invert(.92) hue-rotate(180deg); }
+  .cal-frame { background: #121518; }
+}

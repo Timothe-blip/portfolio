@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Availability | Timothé Kimmel</title>
+  <meta name="description" content="Current availability of Timothé Kimmel, freelance film editor.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../style.css?v=106">
+</head>
+<body class="legal-page">
+
+  <header class="topbar is-visible">
+    <a href="../" class="brand">Timothé Kimmel</a>
+    <nav>
+      <a href="../#work">Work</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="legal cal-page">
+    <h1>Availability</h1>
+    <p class="cal-intro">Here's how booked the coming weeks are. Anything not full is open, just get in touch: <a href="mailto:timothe@kimmel24.de">timothe@kimmel24.de</a></p>
+
+    <!-- Wochen-Auslastung: belegte Tage aus ../media/availability.json
+         (per GitHub Action alle 3 Stunden aus dem Google-Kalender geholt, nur Datum, keine Titel). -->
+    <section class="weeks" hidden>
+      <div class="weeks-head mono">
+        <span>Week</span>
+        <span class="wk-days-head"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></span>
+        <span>Workload</span>
+      </div>
+      <ol class="weeks-list"></ol>
+    </section>
+
+    <h2 class="cal-sub">Calendar</h2>
+    <!-- Google-Kalender: lädt erst nach Klick (Datenschutz). Kalender-ID steht in data-cal. -->
+    <div class="cal-frame" data-cal="0e80dbcfe5a7d05493688315afb7419580078471e5282cd5516ba92c7fcc1b4f@group.calendar.google.com">
+      <div class="cal-consent">
+        <button class="cal-load mono" type="button">Show calendar</button>
+        <p>The calendar is provided by Google. When you load it, data such as your IP address is sent to Google. <a href="../datenschutz.html">Privacy policy</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span id="year"></span> Timothé Kimmel</span>
+    <span class="footer-legal"><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></span>
+    <a href="../">Back to home ↑</a>
+  </footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Kalenderwochen mit Auslastung (Mo–Fr zählen, Wochenende nur angezeigt)
+    (() => {
+      const box = document.querySelector('.weeks'), list = box.querySelector('.weeks-list');
+      const WEEKS = 12;
+      const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const pad = n => String(n).padStart(2, '0');
+      const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      const isoWeek = d => {
+        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+        return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+      };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const todayKey = key(today);
+      const monday = addDays(today, -((today.getDay() + 6) % 7));
+
+      function render(busy) {
+        let html = '';
+        for (let w = 0; w < WEEKS; w++) {
+          const start = addDays(monday, w * 7), end = addDays(start, 6);
+          let booked = 0, days = '';
+          for (let i = 0; i < 7; i++) {
+            const d = addDays(start, i), k = key(d), b = busy.has(k);
+            if (b && i < 5) booked++;
+            const c = [b ? 'b' : '', i > 4 ? 'we' : '', k < todayKey ? 'past' : '', k === todayKey ? 'today' : ''].join(' ').trim();
+            days += `<i class="${c}" title="${d.getDate()} ${MON[d.getMonth()]}${b ? ' · booked' : ''}"></i>`;
+          }
+          const pct = Math.round(booked / 5 * 100);
+          const state = pct === 0 ? 'Open' : pct === 100 ? 'Booked' : 'Partly booked';
+          const range = start.getMonth() === end.getMonth()
+            ? `${MON[start.getMonth()]} ${start.getDate()}–${end.getDate()}`
+            : `${MON[start.getMonth()]} ${start.getDate()} – ${MON[end.getMonth()]} ${end.getDate()}`;
+          html += `<li class="wk${w === 0 ? ' now' : ''} ${pct === 0 ? 'free' : pct === 100 ? 'full' : 'part'}">
+            <span class="wk-name"><b>Week ${isoWeek(start)}</b><span class="mono">${range}</span></span>
+            <span class="wk-days" aria-hidden="true">${days}</span>
+            <span class="wk-load"><span class="wk-bar"><span style="width:${pct}%"></span></span><span class="wk-state mono">${state}</span></span>
+          </li>`;
+        }
+        list.innerHTML = html;
+        box.hidden = false;
+      }
+
+      fetch('../media/availability.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(j => render(new Set(j.busy || [])))
+        .catch(() => {}); // ohne Daten bleibt die Wochenliste ausgeblendet
+    })();
+
+    // Google-Kalender erst nach Klick laden
+    (() => {
+      const box = document.querySelector('.cal-frame');
+      const load = () => {
+        const narrow = matchMedia('(max-width: 760px)').matches;
+        const q = new URLSearchParams({
+          src: box.dataset.cal, ctz: 'Europe/Berlin', hl: 'en', wkst: '2',
+          mode: narrow ? 'AGENDA' : 'MONTH',
+          showTitle: '0', showPrint: '0', showTabs: '0', showCalendars: '0', showTz: '0',
+          bgcolor: '#ffffff'
+        });
+        box.innerHTML = '<iframe title="Availability calendar" referrerpolicy="no-referrer" src="https://calendar.google.com/calendar/embed?' + q + '"></iframe>';
+        try { localStorage.setItem('cal-ok', '1'); } catch (e) {}
+      };
+      box.querySelector('.cal-load').addEventListener('click', load);
+      try { if (localStorage.getItem('cal-ok') === '1') load(); } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

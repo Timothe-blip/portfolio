@@ -1,9 +1,9 @@
-# Holt alle 3 Stunden die belegten Tage aus dem Google-Kalender und legt sie als
+# Holt alle 30 Minuten die belegten Tage aus dem Google-Kalender und legt sie als
 # media/availability.json ab. Kann auf GitHub unter "Actions" auch von Hand gestartet werden.
 name: Kalender aktualisieren
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

@@ -502,7 +502,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* ============ Kalender-Seite (/kalender) ============ */
-.cal-page { max-width: 1040px; }
+.cal-page { max-width: 1040px; --busy: #3e6d8a; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -8px 0 36px; font-size: 12px; color: var(--muted); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.cal-legend i { width: 14px; height: 14px; border-radius: 3px; }
+.lg-busy { background: var(--busy); }
+.lg-open { box-shadow: inset 0 0 0 1px var(--muted); }
+.lg-today { border-radius: 50% !important; background: var(--offline); }
+.lg-we { background: rgba(127,134,142,.18); }
 .cal-intro { margin-bottom: 36px; max-width: 60ch; }
 .weeks { margin-bottom: 56px; }
 .weeks-head, .wk { display: grid; grid-template-columns: minmax(150px, 1.2fr) 190px minmax(160px, 1fr); align-items: center; gap: 24px; }
@@ -512,20 +519,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wk-name { display: flex; align-items: baseline; gap: 12px; }
 .wk-name b { color: var(--ink); font-weight: 600; min-width: 64px; }
 .wk-name .mono { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wk.now .wk-name b::after { content: "now"; margin-left: 8px; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--offline); }
+.wk.now .wk-name b::after { content: "This week"; margin-left: 10px; padding: 2px 7px; border-radius: 3px; background: var(--offline); color: #fff; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px; white-space: nowrap; }
 .wk-days, .wk-days-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .wk-days-head i { font-style: normal; text-align: center; }
 .wk-days i { height: 18px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); }
 .wk-days i.we { opacity: .55; }
-.wk-days i.b { background: var(--ink); box-shadow: none; }
+.wk-days i.b { background: var(--busy); box-shadow: none; }
 .wk-days i.past { opacity: .3; }
 .wk-days i.today { box-shadow: inset 0 0 0 1px var(--ink), 0 2px 0 0 var(--offline); }
 .wk-load { display: flex; align-items: center; gap: 12px; }
 .wk-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.wk-bar span { display: block; height: 100%; background: var(--ink); }
+.wk-bar span { display: block; height: 100%; background: var(--busy); }
 .wk-state { font-size: 12px; min-width: 112px; color: var(--muted); }
-.wk.free .wk-state { color: #3e6d8a; }
-.wk.full .wk-state { color: var(--ink); }
+.wk.free .wk-state { color: var(--ink); }
+.wk.full .wk-state { color: var(--busy); font-weight: 500; }
 .month-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .legal .month-title { margin: 0; }
 .month-nav { display: flex; gap: 4px; }
@@ -539,7 +546,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .m-num { align-self: flex-end; margin-right: 10px; min-width: 26px; height: 26px; line-height: 26px; padding: 0 4px; border-radius: 13px; text-align: center; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .m-num.today { background: var(--offline); color: #fff; }
 .m-day.other .m-num, .m-day.past .m-num:not(.today) { color: var(--muted); opacity: .55; }
-.m-busy { position: relative; z-index: 1; margin: 8px -1px 0 0; height: 22px; line-height: 22px; padding: 0 8px; font-size: 12px; white-space: nowrap; overflow: hidden; background: #3e6d8a; color: #fff; }
+.m-busy { position: relative; z-index: 1; margin: 8px -1px 0 0; height: 22px; line-height: 22px; padding: 0 8px; font-size: 12px; white-space: nowrap; overflow: hidden; background: var(--busy); color: #fff; }
 .m-busy.s { margin-left: 6px; border-radius: 4px 0 0 4px; }
 .m-busy.e { margin-right: 6px; border-radius: 0 4px 4px 0; }
 .m-busy.s.e { border-radius: 4px; }
@@ -558,6 +565,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .m-busy.e { margin-right: 4px; }
 }
 @media (prefers-color-scheme: dark) {
-  .wk.free .wk-state { color: #7fa8c2; }
-  .m-busy { background: #47708a; }
+  .cal-page { --busy: #4f7d9a; }
 }

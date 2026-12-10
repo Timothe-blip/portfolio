@@ -526,7 +526,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wk-days i.we { opacity: .55; }
 .wk-days i.b { background: var(--busy); box-shadow: none; }
 .wk-days i.past { opacity: .3; }
-.wk-days i.today { box-shadow: inset 0 0 0 1px var(--ink), 0 2px 0 0 var(--offline); }
+.wk-days i.today { position: relative; }
+.wk-days i.today::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--offline); }
 .wk-load { display: flex; align-items: center; gap: 12px; }
 .wk-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .wk-bar span { display: block; height: 100%; background: var(--busy); }

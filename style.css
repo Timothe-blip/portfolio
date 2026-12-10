@@ -547,10 +547,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .m-num { align-self: flex-end; margin-right: 10px; min-width: 26px; height: 26px; line-height: 26px; padding: 0 4px; border-radius: 13px; text-align: center; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .m-num.today { background: var(--offline); color: #fff; }
 .m-day.other .m-num, .m-day.past .m-num:not(.today) { color: var(--muted); opacity: .55; }
-.m-busy { position: relative; z-index: 1; margin: 8px -1px 0 0; height: 22px; line-height: 22px; padding: 0 8px; font-size: 12px; white-space: nowrap; overflow: hidden; background: var(--busy); color: #fff; }
-.m-busy.s { margin-left: 6px; border-radius: 4px 0 0 4px; }
-.m-busy.e { margin-right: 6px; border-radius: 0 4px 4px 0; }
-.m-busy.s.e { border-radius: 4px; }
+.m-busy { position: relative; z-index: 1; margin: 10px -1px 0 0; height: 16px; line-height: 16px; padding: 0 7px; font-size: 10.5px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; background: var(--busy); color: #fff; }
+.m-busy.s { margin-left: 6px; border-radius: 3px 0 0 3px; }
+.m-busy.e { margin-right: 6px; border-radius: 0 3px 3px 0; }
+.m-busy.s.e { border-radius: 3px; }
 .m-day.past .m-busy { opacity: .35; }
 @media (max-width: 760px) {
   .weeks-head { display: none; }
@@ -561,7 +561,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .m-day { min-height: 58px; padding: 4px 0; }
   .m-wd { padding: 6px 2px; text-align: center; font-size: 10px; letter-spacing: .02em; }
   .m-num { align-self: center; margin: 0; font-size: 13px; min-width: 24px; height: 24px; line-height: 24px; }
-  .m-busy { height: 8px; padding: 0; font-size: 0; margin-top: 6px; }
+  .m-busy { height: 5px; padding: 0; font-size: 0; margin-top: 8px; }
   .m-busy.s { margin-left: 4px; }
   .m-busy.e { margin-right: 4px; }
 }

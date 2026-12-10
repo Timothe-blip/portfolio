@@ -1,0 +1,249 @@
+/* ==========================================================================
+   TEST: Karten-Look (nur lokal, Zweig "look-karten")
+   Wird nach style.css geladen und überschreibt nur das Aussehen.
+   Mechanik (Timeline, Scrollen, Handy-Logik) bleibt unverändert.
+   ========================================================================== */
+:root {
+  --paper: #f2f3f1;        /* Seitengrund: warmes Schnee-Grau */
+  --card: #ffffff;
+  --line: #e4e6e3;
+  --soft: #e7eaec;
+  --text: #3b4147;
+  --busy: #3e6d8a;
+  --busy-soft: #dde8ef;
+  --today: #c2412f;
+  --radius: 30px;
+  --shadow: 0 1px 1px rgba(18,21,24,.03), 0 10px 30px rgba(18,21,24,.05);
+  --head: 650;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0e1012; --card: #1a1d20; --line: #2a2f33; --soft: #2a2f33; --text: #c6cbcf; --busy: #6e9fbe; --busy-soft: #22313b; --shadow: none; }
+}
+
+/* Beschriftungen: keine Großbuchstaben-Labels mehr, ruhiger und freundlicher */
+.mono { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* Kopfzeile: hell, ohne Linie */
+.topbar { background: color-mix(in srgb, var(--paper) 80%, transparent); border-bottom: 0; }
+.topbar nav { font-size: 14px; text-transform: none; letter-spacing: 0; }
+.topbar nav a::after { display: none; }
+.topbar nav a:hover { color: var(--accent); }
+
+/* Hero */
+.hero-bar { font-size: 14px; }
+.hero-watch { text-transform: none; letter-spacing: 0; border: 0; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 999px; }
+.hero-watch:hover { background: rgba(255,255,255,.3); }
+
+/* Überschriften: fette, eng gesetzte Geist statt Big Shoulders (Logo bleibt) */
+
+/* WORK: Viewer und Clips weich gerundet */
+.tl-bar { font-size: 13px; }
+.tl-title { font-weight: 600; }
+.tl-viewer { border-radius: 22px; box-shadow: var(--shadow); }
+.clip { border-radius: 12px; }
+.clip-label { font-size: 11px; letter-spacing: 0; }
+.tl-ruler { border-bottom: 0; }
+
+
+/* KONTAKT: dunkle Karte statt durchgehendem schwarzen Band */
+.contact { margin: clamp(56px, 8vw, 110px) var(--gutter) 0; border-radius: var(--radius); padding: clamp(44px, 7vw, 96px) clamp(24px, 5vw, 72px) clamp(40px, 5vw, 64px); background: #121518; }
+.contact > .mono:first-child { font-size: clamp(28px, 3.6vw, 48px); font-weight: var(--head); letter-spacing: -.04em; line-height: 1.08; }
+.ct-clip { border-radius: 12px; }
+.ct-last span { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.ct-next { border-width: 1.5px; }
+.contact-links a { border: 0; background: rgba(255,255,255,.1); padding: 9px 16px; border-radius: 999px; font-size: 14px; }
+.contact-links a:hover { background: rgba(255,255,255,.2); }
+.contact-links { gap: 10px; }
+
+/* Footer: hell und leise */
+.footer { background: transparent; color: var(--muted); border-top: 0; font-size: 13px; padding-top: 32px; padding-bottom: 32px; }
+.footer a:hover { color: var(--ink); }
+
+/* Rechtliche Seiten */
+.legal h1 { font-family: var(--sans); font-weight: var(--head); text-transform: none; letter-spacing: -.045em; line-height: 1.02; font-size: clamp(38px, 5.6vw, 64px); }
+
+@media (max-width: 760px) {
+  .contact { margin-left: 12px; margin-right: 12px; }
+}
+@media (prefers-color-scheme: dark) {
+  .contact { background: var(--card); }
+  .footer { background: transparent; }
+  .hero-watch { background: rgba(255,255,255,.14); }
+}
+
+/* ==========================================================================
+   Kalender-Seite im Karten-Look
+   ========================================================================== */
+.cal2 .c-wrap { padding: 0 var(--gutter); }
+.cal2 .c-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: clamp(110px, 12vw, 150px) 0 clamp(28px, 4vw, 44px); }
+.cal2 .c-hero h1 { font-size: clamp(38px, 5.6vw, 72px); font-weight: var(--head); letter-spacing: -.045em; line-height: 1.02; max-width: 15ch; }
+.cal2 .c-hero h1 span { color: var(--muted); }
+.cal2 .c-cta { font-size: 17px; color: var(--accent); white-space: nowrap; padding-bottom: 8px; }
+.cal2 .c-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cal2 .rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gutter); padding: 6px var(--gutter) 30px; scrollbar-width: none; }
+.cal2 .rail::-webkit-scrollbar { display: none; }
+.cal2 .wcard { flex: 0 0 clamp(270px, 26vw, 340px); min-height: 400px; scroll-snap-align: start; background: var(--card); border-radius: var(--radius); padding: 30px 28px 26px; box-shadow: var(--shadow); display: flex; flex-direction: column; position: relative; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.cal2 .wcard:hover { transform: scale(1.012); }
+.cal2 .eyebrow { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.cal2 .eyebrow .now { font-size: 11px; font-weight: 600; color: var(--today); }
+.cal2 .eyebrow .now::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--today); margin-right: 5px; vertical-align: 1px; }
+.cal2 .wcard h2 { font-size: 30px; font-weight: var(--head); letter-spacing: -.035em; line-height: 1.08; margin-top: 14px; }
+.cal2 .wcard.full h2 { color: var(--muted); }
+.cal2 .wcard p { font-size: 16px; line-height: 1.45; color: var(--text); margin-top: 10px; }
+.cal2 .week-visual { margin-top: auto; padding-top: 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.cal2 .week-visual div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cal2 .week-visual i { width: 100%; height: 56px; border-radius: 12px; background: var(--soft); position: relative; }
+.cal2 .week-visual i.b { background: linear-gradient(180deg, color-mix(in srgb, var(--busy) 82%, white), var(--busy)); }
+.cal2 .week-visual i.we:not(.b) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); }
+.cal2 .week-visual i.past { opacity: .35; }
+.cal2 .week-visual span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal2 .week-visual .today span { color: var(--today); font-weight: 600; }
+.cal2 .week-visual .today i::after { content: ""; position: absolute; left: 50%; top: -9px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--today); }
+.cal2 .go { position: absolute; right: 22px; bottom: 22px; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--card); display: grid; place-items: center; font-size: 18px; opacity: 0; transform: translateY(4px); transition: .25s; }
+.cal2 .wcard:hover .go, .cal2 .wcard:focus-within .go { opacity: 1; transform: none; }
+.cal2 .rail-nav { display: flex; justify-content: flex-end; gap: 12px; padding: 0 var(--gutter); }
+.cal2 .rail-nav button { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 18px; transition: opacity .2s; }
+.cal2 .rail-nav button:disabled { opacity: .35; cursor: default; }
+.cal2 .m-section { max-width: 920px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: clamp(56px, 8vw, 96px) 0 24px; }
+.cal2 .m-section h2 { font-size: clamp(28px, 3.4vw, 44px); font-weight: var(--head); letter-spacing: -.04em; line-height: 1.05; }
+.cal2 .legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+.cal2 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.cal2 .mcard { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px clamp(18px, 3vw, 36px) 30px; max-width: 920px; margin-bottom: clamp(56px, 8vw, 96px); }
+.cal2 .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.cal2 .m-head b { font-size: 22px; font-weight: var(--head); letter-spacing: -.03em; }
+.cal2 .m-head .btns { display: flex; gap: 8px; }
+.cal2 .m-head button { height: 34px; min-width: 34px; padding: 0 12px; border-radius: 17px; background: var(--soft); color: var(--ink); font-size: 14px; }
+.cal2 .m-head button:disabled { opacity: .35; cursor: default; }
+.cal2 .grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; }
+.cal2 .grid .wd { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 0 10px 12px; }
+.cal2 .grid .d { position: relative; height: 54px; display: flex; align-items: center; padding-left: 6px; }
+.cal2 .grid .d span { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cal2 .grid .d.o span { color: var(--muted); opacity: .5; }
+.cal2 .grid .d.past span { color: var(--muted); }
+.cal2 .grid .d.b::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 0; right: 0; background: var(--busy-soft); }
+.cal2 .grid .d.b.s::before { left: 4px; border-radius: 18px 0 0 18px; }
+.cal2 .grid .d.b.e::before { right: 4px; border-radius: 0 18px 18px 0; }
+.cal2 .grid .d.b span { color: var(--busy); font-weight: 600; }
+.cal2 .grid .d.b.past::before { opacity: .5; }
+.cal2 .grid .d.t span { background: var(--today); color: #fff; font-weight: 650; }
+@media (max-width: 700px) {
+  .cal2 .c-hero { flex-direction: column; align-items: flex-start; }
+  .cal2 .wcard { flex-basis: 82vw; min-height: 360px; }
+  .cal2 .go { opacity: 1; transform: none; }
+  .cal2 .m-section { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .cal2 .grid .wd { padding-left: 4px; font-size: 11px; }
+  .cal2 .grid .d { height: 44px; padding-left: 0; justify-content: center; }
+  .cal2 .grid .d span { width: 32px; height: 32px; font-size: 14px; }
+  .cal2 .grid .d.b::before { top: 6px; bottom: 6px; }
+  .cal2 .m-head b { font-size: 18px; }
+  .cal2 .m-head button { height: 30px; min-width: 30px; padding: 0 10px; font-size: 13px; }
+}
+
+
+
+/* About: neue Überschrift, alles auf einer Fläche (hell und dunkel) */
+@media all {
+  .section-title { font-family: var(--sans); font-weight: var(--head); text-transform: none; letter-spacing: -.045em; font-size: clamp(38px, 5.6vw, 72px); line-height: 1.02; }
+  .section-title::after { content: "."; }
+  .about { gap: 20px; align-items: start; }
+  .about-side, .about-body { padding-top: clamp(26px, 3vw, 40px); }
+  .about-side { position: sticky; top: 90px; }
+  .portrait { border-radius: 20px; max-width: none; }
+  .lead { font-weight: var(--head); letter-spacing: -.035em; line-height: 1.12; }
+  .about-text { color: var(--text); }
+  .facts { border-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; margin-top: 8px; }
+  .facts li { display: block; border: 0; background: none; border-radius: 0; padding: 0; font-size: 15px; line-height: 1.4; }
+  .facts span { display: block; text-transform: none; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+}
+@media (max-width: 760px) {
+  .about-side { position: static; }
+  .facts { grid-template-columns: 1fr; }
+  .portrait { max-width: none; }
+}
+
+/* About (Desktop): Überschrift über beiden Spalten, Text oben bündig mit dem Bild, Skills unten bündig */
+@media (min-width: 761px) {
+  .about { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(32px, 4vw, 64px); row-gap: clamp(28px, 3vw, 44px); align-items: stretch; }
+  .about-side { display: contents; }
+  .about .section-title { grid-column: 1 / -1; }
+  .about-body { padding-top: 0; display: flex; flex-direction: column; }
+  .about .lead { margin-top: -.18em; }
+  .about-text { margin-bottom: 32px; }
+  .facts { margin-top: auto; }
+  .facts li { line-height: 1.35; }
+}
+
+/* Skills abgrenzen: feine Linie über jeder Angabe */
+.about .facts li { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (prefers-color-scheme: light) { .about .facts li { border-top-color: #d9dcd8; } }
+
+/* Kalender: Wochen als Liste in einer Karte */
+.cal2 .wcard-list { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px clamp(18px, 3vw, 36px) 10px; max-width: 920px; }
+.cal2 .wl-head, .cal2 .wl li { display: grid; grid-template-columns: minmax(150px, 1.2fr) 230px minmax(150px, 1fr); gap: 20px; align-items: center; }
+.cal2 .wl-head { font-size: 12px; font-weight: 500; color: var(--muted); padding: 10px 0 12px; }
+.cal2 .wl-head .wl-days i { font-style: normal; text-align: center; }
+.cal2 .wl { list-style: none; }
+.cal2 .wl li { padding: 16px 0; border-top: 1px solid var(--soft); }
+.cal2 .wl-name b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.cal2 .wl-name em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--today); }
+.cal2 .wl-name em::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--today); margin-right: 5px; vertical-align: 1px; }
+.cal2 .wl-name > span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.cal2 .wl-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal2 .wl-days i { position: relative; display: block; height: 26px; border-radius: 8px; background: var(--soft); }
+.cal2 .wl-head .wl-days i { height: auto; background: none; }
+.cal2 .wl-days i.b { background: linear-gradient(180deg, color-mix(in srgb, var(--busy) 82%, white), var(--busy)); }
+.cal2 .wl-days i.we:not(.b) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); }
+.cal2 .wl-days i.past { opacity: .35; }
+.cal2 .wl-days i.today::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--today); }
+.cal2 .wl-load { display: flex; align-items: center; gap: 12px; }
+.cal2 .wl-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
+.cal2 .wl-bar span { display: block; height: 100%; border-radius: 3px; background: var(--busy); }
+.cal2 .wl-state { font-size: 13px; white-space: nowrap; min-width: 92px; color: var(--text); }
+.cal2 .wl li.full .wl-state { color: var(--busy); font-weight: 600; }
+.cal2 .wl li.free .wl-state { color: var(--ink); font-weight: 500; }
+@media (max-width: 700px) {
+  .cal2 .wl-head { display: none; }
+  .cal2 .wl li:first-child { border-top: 0; }
+  .cal2 .wl li { grid-template-columns: 1fr auto; gap: 12px 14px; }
+  .cal2 .wl-days { grid-column: 1 / -1; grid-row: 2; gap: 5px; }
+  .cal2 .wl-load { grid-column: 2; grid-row: 1; }
+  .cal2 .wl-bar { display: none; }
+  .cal2 .wl-state { min-width: 0; text-align: right; }
+}
+
+/* Kalender: Aufbau wie die Live-Seite (offene Liste), im neuen Look */
+.cal2 .c-wrap { max-width: calc(1040px + 2 * var(--gutter)); margin: 0 auto; }
+.cal2 .c-hero { padding-bottom: 20px; }
+.cal2 .c-intro { font-size: 17px; line-height: 1.55; color: var(--text); max-width: 60ch; }
+.cal2 .c-intro a { color: var(--accent); }
+.cal2 .c-intro a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cal2 .c-legend { margin: 18px 0 clamp(36px, 5vw, 56px); flex-wrap: wrap; }
+.cal2 .legend i { border-radius: 4px; }
+.cal2 .legend .lg-b { background: var(--busy); }
+.cal2 .legend .lg-o { background: var(--soft); }
+.cal2 .legend .lg-w { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); }
+.cal2 .legend .lg-t { background: var(--today); border-radius: 50%; }
+.cal2 .wcard-list { background: none; box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+.cal2 .wl-head, .cal2 .wl li { grid-template-columns: minmax(220px, 1.7fr) 270px minmax(220px, 1.3fr); gap: 32px; }
+.cal2 .wl-head { border-bottom: 1px solid var(--line); }
+.cal2 .wl li { border-top: 0; border-bottom: 1px solid var(--line); padding: 18px 0; }
+.cal2 .wl-name { display: flex; align-items: baseline; gap: 14px; }
+.cal2 .wl-name b { font-size: 18px; }
+.cal2 .wl-name > span { display: inline; margin: 0; font-size: 14px; }
+.cal2 .wl-days i { height: 24px; border-radius: 7px; }
+.cal2 .wl-bar { height: 5px; }
+.cal2 .mcard { max-width: none; }
+.cal2 .m-section { max-width: none; }
+@media (max-width: 700px) {
+  .cal2 .wl li { grid-template-columns: 1fr auto; gap: 12px 14px; }
+  .cal2 .wl-name { flex-direction: column; gap: 2px; }
+  .cal2 .wl li:first-child { border-top: 0; }
+  .cal2 .c-intro { font-size: 16px; }
+}
+/* Hell: freie Tage weiß mit feinem Rand, damit sie sich vom grauen Grund abheben */
+@media (prefers-color-scheme: light) {
+  .cal2 .wl-days i:not(.b), .cal2 .legend .lg-o { background: var(--card); box-shadow: inset 0 0 0 1px #dcdfdb; }
+  .cal2 .wl-days i.we:not(.b), .cal2 .legend .lg-w { background: transparent; box-shadow: inset 0 0 0 1px #dcdfdb; }
+  .cal2 .wl-head .wl-days i { background: none; box-shadow: none; }
+  .cal2 .wl-bar { background: #e2e5e1; }
+}

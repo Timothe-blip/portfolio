@@ -8,8 +8,9 @@
   <meta name="description" content="Current availability of Timothé Kimmel, freelance film editor.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="../style.css?v=110">
+  <link rel="stylesheet" href="../look-karten.css?v=13">
 </head>
-<body class="legal-page">
+<body class="cal2">
 
   <header class="topbar is-visible">
     <a href="../" class="brand">Timothé Kimmel</a>
@@ -20,40 +21,30 @@
     </nav>
   </header>
 
-  <main class="legal cal-page">
-    <h1>Availability</h1>
-    <p class="cal-intro">Here's how booked the coming weeks are. Anything not full is open, just get in touch: <a href="mailto:timothe@kimmel24.de">timothe@kimmel24.de</a></p>
-
-    <div class="cal-legend mono" aria-label="Legend">
-      <span><i class="lg-busy"></i>Booked</span>
-      <span><i class="lg-open"></i>Open</span>
-      <span><i class="lg-we"></i>Weekend</span>
-      <span><i class="lg-today"></i>Today</span>
+  <main>
+    <div class="c-wrap">
+      <section class="c-hero">
+        <h1>Availability.</h1>
+      </section>
+      <p class="c-intro">Here's how booked the coming weeks are. Anything not full is open, just get in touch: <a href="mailto:timothe@kimmel24.de">timothe@kimmel24.de</a></p>
+      <div class="legend c-legend"><span><i class="lg-b"></i>Booked</span><span><i class="lg-o"></i>Open</span><span><i class="lg-w"></i>Weekend</span><span><i class="lg-t"></i>Today</span></div>
     </div>
 
-    <!-- Wochen-Auslastung: belegte Tage aus ../media/availability.json
-         (per GitHub Action alle 3 Stunden aus dem Google-Kalender geholt, nur Datum, keine Titel). -->
-    <section class="weeks" hidden>
-      <div class="weeks-head mono">
-        <span>Week</span>
-        <span class="wk-days-head"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></span>
-        <span>Workload</span>
-      </div>
-      <ol class="weeks-list"></ol>
-    </section>
+    <div class="c-wrap">
+      <!-- Wochen als Liste in einer Karte. Daten: ../media/availability.json (nur belegte Tage, per GitHub Action aus dem Google-Kalender). -->
+      <section class="wcard-list">
+        <div class="wl-head"><span>Week</span><span class="wl-days"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></span><span>Workload</span></div>
+        <ol class="wl" id="wl"></ol>
+      </section>
 
-    <!-- Monatsansicht Mo–So im Look der Seite, gleiche Daten wie die Wochenliste (nur belegte Tage). -->
-    <section class="month" hidden>
-      <div class="month-head">
-        <h2 class="month-title"></h2>
-        <span class="month-nav mono">
-          <button class="m-prev" type="button" aria-label="Previous month">←</button>
-          <button class="m-today" type="button">Today</button>
-          <button class="m-next" type="button" aria-label="Next month">→</button>
-        </span>
+      <div class="m-section">
+        <h2>The whole month.</h2>
       </div>
-      <div class="month-grid"></div>
-    </section>
+      <div class="mcard">
+        <div class="m-head"><b id="mt"></b><div class="btns"><button id="mp" aria-label="Previous month">‹</button><button id="mtoday">Today</button><button id="mn" aria-label="Next month">›</button></div></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
   </main>
 
   <footer class="footer mono">
@@ -61,109 +52,69 @@
     <span class="footer-legal"><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></span>
     <a href="../">Back to home ↑</a>
   </footer>
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Kalenderwochen mit Auslastung: "Booked", sobald höchstens noch 1 Werktag (Mo–Fr) frei ist
-    (() => {
-      const box = document.querySelector('.weeks'), list = box.querySelector('.weeks-list');
-      const WEEKS = 12;
-      const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const pad = n => String(n).padStart(2, '0');
-      const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-      const isoWeek = d => {
-        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-        t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-        return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
-      };
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const todayKey = key(today);
-      const monday = addDays(today, -((today.getDay() + 6) % 7));
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+(async () => {
+  let list = [];
+  try { list = (await (await fetch('../media/availability.json?t=' + Date.now())).json()).busy || []; } catch (e) {}
+  const busy = new Set(list);
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const WD = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const iso = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+  const today = new Date(); today.setHours(0, 0, 0, 0); const tk = key(today);
+  const monday = add(today, -((today.getDay() + 6) % 7));
+  const words = ['No days', 'One day', 'Two days', 'Three days', 'Four days', 'Five days'];
 
-      function render(busy) {
-        let html = '';
-        for (let w = 0; w < WEEKS; w++) {
-          const start = addDays(monday, w * 7), end = addDays(start, 6);
-          let booked = 0, freeWd = 0, days = '';
-          for (let i = 0; i < 7; i++) {
-            const d = addDays(start, i), k = key(d), b = busy.has(k);
-            if (b) booked++;
-            else if (i < 5) freeWd++;
-            const c = [b ? 'b' : '', i > 4 ? 'we' : '', k < todayKey ? 'past' : '', k === todayKey ? 'today' : ''].join(' ').trim();
-            days += `<i class="${c}" title="${d.getDate()} ${MON[d.getMonth()]}${b ? ' · booked' : ''}"></i>`;
-          }
-          const full = freeWd <= 1; // höchstens 1 freier Werktag = ausgebucht
-          const state = booked === 0 ? 'Open' : full ? 'Booked' : 'Partly booked';
-          const pct = booked === 0 ? 0 : full ? 100 : Math.max(10, (5 - freeWd) * 20);
-          const range = start.getMonth() === end.getMonth()
-            ? `${MON[start.getMonth()]} ${start.getDate()}–${end.getDate()}`
-            : `${MON[start.getMonth()]} ${start.getDate()} – ${MON[end.getMonth()]} ${end.getDate()}`;
-          html += `<li class="wk${w === 0 ? ' now' : ''} ${booked === 0 ? 'free' : full ? 'full' : 'part'}">
-            <span class="wk-name"><b>Week ${isoWeek(start)}</b><span class="mono">${range}</span></span>
-            <span class="wk-days" aria-hidden="true">${days}</span>
-            <span class="wk-load"><span class="wk-bar"><span style="width:${pct}%"></span></span><span class="wk-state mono">${state}</span></span>
-          </li>`;
-        }
-        list.innerHTML = html;
-        box.hidden = false;
-      }
+  // Wochen-Liste: "Booked", sobald höchstens 1 Werktag (Mo–Fr) frei ist
+  let html = '';
+  for (let w = 0; w < 12; w++) {
+    const s = add(monday, w * 7), e = add(s, 6);
+    let booked = 0, freeWd = 0, days = '';
+    for (let i = 0; i < 7; i++) {
+      const d = add(s, i), k = key(d), b = busy.has(k);
+      if (b) booked++; else if (i < 5) freeWd++;
+      const c = [b && 'b', i > 4 && 'we', k < tk && 'past', k === tk && 'today'].filter(Boolean).join(' ');
+      days += `<i class="${c}" title="${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}${b ? ' · booked' : ''}"></i>`;
+    }
+    const full = freeWd <= 1;
+    const state = booked === 0 ? 'Open' : full ? 'Booked' : 'Partly booked';
+    const pct = booked === 0 ? 0 : full ? 100 : Math.max(10, (5 - freeWd) * 20);
+    const M = m => MONTHS[m].slice(0, 3);
+    const range = s.getMonth() === e.getMonth() ? `${M(s.getMonth())} ${s.getDate()}–${e.getDate()}` : `${M(s.getMonth())} ${s.getDate()} – ${M(e.getMonth())} ${e.getDate()}`;
+    html += `<li class="${full ? 'full' : booked ? 'part' : 'free'}">
+      <span class="wl-name"><b>Week ${iso(s)}${w === 0 ? '<em>This week</em>' : ''}</b><span>${range}</span></span>
+      <span class="wl-days" aria-hidden="true">${days}</span>
+      <span class="wl-load"><span class="wl-bar"><span style="width:${pct}%"></span></span><span class="wl-state">${state}</span></span>
+    </li>`;
+  }
+  document.getElementById('wl').innerHTML = html;
 
-      fetch('../media/availability.json?t=' + Date.now())
-        .then(r => r.ok ? r.json() : Promise.reject())
-        .then(j => render(new Set(j.busy || [])))
-        .catch(() => {}); // ohne Daten bleibt die Wochenliste ausgeblendet
-    })();
-
-    // Monatsansicht
-    (() => {
-      const box = document.querySelector('.month'), grid = box.querySelector('.month-grid'), title = box.querySelector('.month-title');
-      const prev = box.querySelector('.m-prev'), next = box.querySelector('.m-next'), todayBtn = box.querySelector('.m-today');
-      const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-      const MAX = 9; // so viele Monate kann man vorblättern
-      const pad = n => String(n).padStart(2, '0');
-      const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const todayKey = key(today);
-      let busy = new Set(), offset = 0;
-
-      function render() {
-        const first = new Date(today.getFullYear(), today.getMonth() + offset, 1);
-        const m = first.getMonth();
-        title.textContent = `${MONTHS[m]} ${first.getFullYear()}`;
-        const start = addDays(first, -((first.getDay() + 6) % 7));
-        const weeks = 6; // immer 6 Zeilen, damit die Seite beim Blättern gleich hoch bleibt
-        let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => `<span class="m-wd mono">${w}</span>`).join('');
-        for (let i = 0; i < weeks * 7; i++) {
-          const d = addDays(start, i), k = key(d), col = i % 7;
-          const c = ['m-day'];
-          if (d.getMonth() !== m) c.push('other');
-          if (k < todayKey) c.push('past');
-          if (col > 4) c.push('we');
-          let bar = '';
-          if (busy.has(k)) {
-            const s = col === 0 || !busy.has(key(addDays(d, -1)));
-            const e = col === 6 || !busy.has(key(addDays(d, 1)));
-            bar = `<span class="m-busy${s ? ' s' : ''}${e ? ' e' : ''}">${s ? 'Busy' : ''}</span>`;
-          }
-          const num = d.getDate() === 1 ? `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` : d.getDate();
-          html += `<div class="${c.join(' ')}"><span class="m-num${k === todayKey ? ' today' : ''}">${num}</span>${bar}</div>`;
-        }
-        grid.innerHTML = html;
-        prev.disabled = offset <= 0;
-        next.disabled = offset >= MAX;
-        todayBtn.disabled = offset === 0;
-      }
-      prev.addEventListener('click', () => { offset = Math.max(0, offset - 1); render(); });
-      next.addEventListener('click', () => { offset = Math.min(MAX, offset + 1); render(); });
-      todayBtn.addEventListener('click', () => { offset = 0; render(); });
-
-      fetch('../media/availability.json?t=' + Date.now())
-        .then(r => r.ok ? r.json() : Promise.reject())
-        .then(j => { busy = new Set(j.busy || []); render(); box.hidden = false; })
-        .catch(() => {});
-    })();
-  </script>
+  // Monat (immer 6 Zeilen, damit die Seite gleich hoch bleibt)
+  let off = 0; const MAX = 9;
+  const grid = document.getElementById('grid'), mt = document.getElementById('mt');
+  const mp = document.getElementById('mp'), mn = document.getElementById('mn'), mtd = document.getElementById('mtoday');
+  function month() {
+    const first = new Date(today.getFullYear(), today.getMonth() + off, 1);
+    mt.textContent = `${MONTHS[first.getMonth()]} ${first.getFullYear()}`;
+    const gs = add(first, -((first.getDay() + 6) % 7));
+    let h = WD.map(d => `<span class="wd">${d}</span>`).join('');
+    for (let i = 0; i < 42; i++) {
+      const d = add(gs, i), k = key(d), col = i % 7, b = busy.has(k);
+      const c = ['d', d.getMonth() !== first.getMonth() && 'o', k < tk && 'past', k === tk && 't', b && 'b',
+        b && (col === 0 || !busy.has(key(add(d, -1)))) && 's', b && (col === 6 || !busy.has(key(add(d, 1)))) && 'e'].filter(Boolean).join(' ');
+      h += `<div class="${c}"><span>${d.getDate()}</span></div>`;
+    }
+    grid.innerHTML = h; mp.disabled = off <= 0; mn.disabled = off >= MAX; mtd.disabled = off === 0;
+  }
+  mp.onclick = () => { off = Math.max(0, off - 1); month(); };
+  mn.onclick = () => { off = Math.min(MAX, off + 1); month(); };
+  mtd.onclick = () => { off = 0; month(); };
+  month();
+})();
+</script>
 </body>
 </html>

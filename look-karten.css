@@ -162,15 +162,15 @@
   .portrait { max-width: none; }
 }
 
-/* About (Desktop): Überschrift über beiden Spalten, Text oben bündig mit dem Bild, Skills unten bündig */
+/* About (Desktop): Überschrift über beiden Spalten, Text oben bündig mit dem Bild, Skills direkt unter dem Text */
 @media (min-width: 761px) {
-  .about { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(32px, 4vw, 64px); row-gap: clamp(28px, 3vw, 44px); align-items: stretch; }
+  .about { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(32px, 4vw, 64px); row-gap: clamp(28px, 3vw, 44px); align-items: start; }
   .about-side { display: contents; }
   .about .section-title { grid-column: 1 / -1; }
   .about-body { padding-top: 0; display: flex; flex-direction: column; }
   .about .lead { margin-top: -.18em; }
   .about-text { margin-bottom: 32px; }
-  .facts { margin-top: auto; }
+  .about .portrait { align-self: start; width: 100%; }
   .facts li { line-height: 1.35; }
 }
 

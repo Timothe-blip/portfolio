@@ -123,6 +123,7 @@
 .cal2 .grid .d.b::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 0; right: 0; background: var(--busy-soft); }
 .cal2 .grid .d.b.s::before { left: 4px; border-radius: 18px 0 0 18px; }
 .cal2 .grid .d.b.e::before { right: 4px; border-radius: 0 18px 18px 0; }
+.cal2 .grid .d.b.s.e::before { border-radius: 18px; }
 .cal2 .grid .d.b span { color: var(--busy); font-weight: 600; }
 .cal2 .grid .d.b.past::before { opacity: .5; }
 .cal2 .grid .d.t span { background: var(--today); color: #fff; font-weight: 650; }

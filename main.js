@@ -804,3 +804,31 @@ document.querySelectorAll('.hover-clip').forEach(el => {
   el.addEventListener('click', () => { if (!matchMedia('(pointer: coarse)').matches) return; el.classList.toggle('is-open'); el.classList.contains('is-open') ? show() : setTimeout(hide, 300); });
   document.addEventListener('click', e => { if (!el.contains(e.target) && el.classList.contains('is-open')) { el.classList.remove('is-open'); setTimeout(hide, 300); } });
 });
+
+// Kontakt: Datei auf „+ Drop your footage“ ziehen → Feld landet als Clip in der Timeline, dann öffnet sich die Mail.
+// Die Datei selbst wird nicht hochgeladen (mailto kann keine Anhänge); der Browser öffnet sie auch nicht in einem neuen Tab.
+(() => {
+  const slot = document.querySelector('.ct-next');
+  if (!slot) return;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  let depth = 0;
+  // Daneben fallen gelassen: nichts passiert (statt dass der Browser die Datei öffnet)
+  window.addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = slot.contains(e.target) ? 'copy' : 'none'; } });
+  window.addEventListener('drop', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('dragenter', e => { if (hasFiles(e) && depth++ === 0) document.body.classList.add('is-dragging'); });
+  window.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('is-dragging'); } });
+  slot.addEventListener('dragenter', e => { if (hasFiles(e)) slot.classList.add('is-over'); });
+  slot.addEventListener('dragleave', e => { if (!slot.contains(e.relatedTarget)) slot.classList.remove('is-over'); });
+  slot.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0; document.body.classList.remove('is-dragging'); slot.classList.remove('is-over');
+    const files = [...e.dataTransfer.files];
+    const name = files.length === 1 ? files[0].name : files.length + ' files';
+    const [a, b] = slot.querySelectorAll('span');
+    a.textContent = name; b.textContent = 'Opening mail …';
+    slot.classList.add('is-dropped');
+    setTimeout(() => { location.href = slot.href; }, 900);
+    setTimeout(() => { a.textContent = '+ Drop your footage'; b.textContent = slot.href.replace('mailto:', ''); slot.classList.remove('is-dropped'); }, 6000);
+  });
+})();

@@ -248,3 +248,13 @@
   .cal2 .wl-head .wl-days i { background: none; box-shadow: none; }
   .cal2 .wl-bar { background: #e2e5e1; }
 }
+
+/* Kontakt: Datei wird über die Seite gezogen → Drop-Feld leuchtet; fallen gelassen → wird zum Clip */
+.ct-next { transition: background .25s, color .25s, border-color .25s, transform .35s cubic-bezier(.2,.8,.2,1); }
+body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; animation: ct-pulse 1.2s ease-in-out infinite; }
+.ct-next.is-over { background: rgba(127,168,194,.45); border-style: solid; transform: scale(1.02); animation: none; }
+.ct-next.is-dropped { background: #7fa8c2; border-color: #7fa8c2; border-style: solid; color: #0e1012; animation: ct-land .5s cubic-bezier(.2,.8,.2,1); }
+.ct-next.is-dropped span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+@keyframes ct-pulse { 50% { border-color: #fff; } }
+@keyframes ct-land { from { transform: translateY(-14px) scale(.96); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { body.is-dragging .ct-next, .ct-next.is-dropped { animation: none; } }

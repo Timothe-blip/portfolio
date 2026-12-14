@@ -2,29 +2,40 @@
 nach media/availability.json – ohne Titel oder Details. Läuft automatisch per GitHub Action."""
 import json, re, sys, urllib.request
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+BERLIN = ZoneInfo("Europe/Berlin")
 
 CAL = "0e80dbcfe5a7d05493688315afb7419580078471e5282cd5516ba92c7fcc1b4f@group.calendar.google.com"
 URL = f"https://calendar.google.com/calendar/ical/{CAL.replace('@', '%40')}/public/basic.ics"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "media/availability.json"
 
 
-def parse_day(line):
+def parse_day(line, is_end=False):
+    """Tag eines DTSTART/DTEND in deutscher Zeit. Bei Terminen mit Uhrzeit ist der Endtag
+    inklusive zurückgegeben (bis 24:00 zählt der Folgetag nicht mit)."""
     val = line.split(":", 1)[1].strip()
-    d = date(int(val[:4]), int(val[4:6]), int(val[6:8]))
-    return d, "T" in val  # (Datum, hat Uhrzeit)
+    if "T" not in val:
+        return date(int(val[:4]), int(val[4:6]), int(val[6:8])), False
+    dt = datetime.strptime(val[:15], "%Y%m%dT%H%M%S")
+    if val.endswith("Z"):  # UTC → deutsche Zeit; sonst steht die Zeit schon in der Kalender-Zeitzone
+        dt = dt.replace(tzinfo=timezone.utc).astimezone(BERLIN).replace(tzinfo=None)
+    if is_end:
+        dt -= timedelta(seconds=1)
+    return dt.date(), True
 
 
 def main():
     raw = urllib.request.urlopen(URL, timeout=30).read().decode("utf-8")
     raw = re.sub(r"\r?\n[ \t]", "", raw)  # gefaltete Zeilen zusammenfügen
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(BERLIN).date()
     lo, hi = today - timedelta(days=40), today + timedelta(days=400)
     busy = set()
     for ev in raw.split("BEGIN:VEVENT")[1:]:
         ev = ev.split("END:VEVENT")[0]
         lines = ev.splitlines()
-        if any(l.startswith("TRANSP:TRANSPARENT") for l in lines):
-            continue  # als "verfügbar" markiert
+        # Status „Verfügbar“ wird bewusst ignoriert: jeder Eintrag in diesem Kalender heißt belegt
+        # (Google legt ganztägige Termine sonst automatisch als „Verfügbar“ an).
         if any(l.startswith("STATUS:CANCELLED") for l in lines):
             continue
         s = next((l for l in lines if l.startswith("DTSTART")), None)
@@ -33,7 +44,7 @@ def main():
             continue
         start, _ = parse_day(s)
         if e:
-            end, timed = parse_day(e)
+            end, timed = parse_day(e, is_end=True)
             if timed:
                 end += timedelta(days=1)  # Termin mit Uhrzeit: Endtag zählt mit
         else:

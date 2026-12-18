@@ -307,3 +307,5 @@ body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; anim
 .lb-prev { left: max(4px, calc((100vw - min(1400px, 100vw - 2 * var(--gutter), 72vh * 16 / 9)) / 4 - 24px)); }
 .lb-next { right: max(4px, calc((100vw - min(1400px, 100vw - 2 * var(--gutter), 72vh * 16 / 9)) / 4 - 24px)); }
 @media (max-width: 760px) { .lightbox-nav { display: none; } }
+/* Eingebettete Player (v. a. Vimeo): im Dark Mode malt der Browser sonst eine weiße Fläche hinter den Player → weiße Ränder */
+.lightbox-frame iframe { color-scheme: light; background: #000; display: block; }

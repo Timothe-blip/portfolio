@@ -57,12 +57,45 @@ function embedUrl(spec) {
   return null;
 }
 
+// Infos unter dem Film: Titel, Auszeichnung und die Angaben aus data-meta
+// („Rolle · … · Format · Kunde · Jahr“) als kleine Felder wie bei About
+const info = lightbox.querySelector('.lightbox-info');
+const ROLES = /^(editor|junior editor|director|camera|colorist|sound design|vfx)$/i;
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const creditsBox = lightbox.querySelector('.lightbox-credits');
+function setCredits(open) {
+  creditsBox.hidden = !open;
+  lightbox.classList.toggle('credits-open', open);
+  info.querySelector('.lb-credits-btn')?.setAttribute('aria-expanded', open);
+}
+function fillInfo(card, title) {
+  const parts = (card.dataset.meta || '').split('·').map(t => t.trim()).filter(Boolean);
+  const year = /^\d{4}$/.test(parts[parts.length - 1] || '') ? parts.pop() : '';
+  const roles = [];
+  while (parts.length && ROLES.test(parts[0])) roles.push(parts.shift());
+  const [format, ...client] = parts;
+  const cl = client.join(' · ');
+  const facts = [['Role', roles.join(' · ')], ['Format', format], [/passion/i.test(cl) ? 'Project' : 'Client', cl], ['Year', year]].filter(f => f[1]);
+  // Credits: „Rolle: Name, Name; Rolle: Name“ → aufklappbare Liste
+  const credits = (card.dataset.credits || '').split(';').map(t => t.split(':')).filter(c => c.length > 1)
+    .map(([k, ...v]) => `<div><dt>${esc(k.trim())}</dt><dd>${esc(v.join(':').trim())}</dd></div>`).join('');
+  const award = (card.dataset.award || '').split('·').map(t => t.trim()).filter(Boolean).map(a => `<span class="lb-award">${esc(a)}</span>`).join('');
+  info.innerHTML = `<div class="lb-head"><h3 class="lb-title">${esc(title)}</h3>${award}</div>` +
+    (facts.length ? `<ul class="lb-facts">${facts.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('')}</ul>` : '') +
+    (credits ? `<button type="button" class="lb-credits-btn" aria-expanded="false">Full credits</button>` : '');
+  creditsBox.querySelector('dl').innerHTML = credits;
+  setCredits(false);
+  info.querySelector('.lb-credits-btn')?.addEventListener('click', () => setCredits(creditsBox.hidden));
+  info.hidden = false;
+}
+
 function openVideo(card) {
   const url = embedUrl(card.dataset.video || '');
   if (!url) return;
   lastFocus = card;
   const title = card.dataset.title || card.querySelector('h3')?.textContent || 'Video';
   frame.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${title}"></iframe>`;
+  fillInfo(card, title);
   lightbox.hidden = false;
   // Banner und Vorschau anhalten, solange der Film mit Ton läuft
   document.querySelectorAll('video').forEach(v => {
@@ -74,6 +107,7 @@ function openVideo(card) {
 function closeVideo() {
   lightbox.hidden = true;
   frame.innerHTML = '';
+  info.hidden = true; info.innerHTML = ''; setCredits(false);
   // Angehaltene Videos wieder starten
   document.querySelectorAll('video[data-resume]').forEach(v => {
     delete v.dataset.resume; v.play().catch(() => {});
@@ -96,10 +130,10 @@ document.querySelectorAll('[data-video]').forEach(card => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVideo(card); }
   });
 });
-lightbox.addEventListener('click', e => { if (e.target === lightbox) closeVideo(); });
+lightbox.addEventListener('click', e => { if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeVideo(); });
 // Hintergrund nicht mitscrollen, solange der Film offen ist – ohne die Seite selbst zu sperren
 // (das Sperren der Seite bringt Safari am iPhone dazu, den Viewer-Bereich nicht mehr festzuhalten).
-['touchmove', 'wheel'].forEach(type => lightbox.addEventListener(type, e => e.preventDefault(), { passive: false }));
+['touchmove', 'wheel'].forEach(type => lightbox.addEventListener(type, e => { if (!e.target.closest('.lightbox-credits')) e.preventDefault(); }, { passive: false }));
 lightbox.querySelector('.lightbox-close').addEventListener('click', closeVideo);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lightbox.hidden) closeVideo(); });
 
@@ -377,7 +411,9 @@ if (work) {
     titleEl.textContent = active.dataset.title;
     metaEl.textContent = active.dataset.meta;
     awardEl.hidden = !active.dataset.award;
-    awardEl.textContent = active.dataset.award ? `★ ${active.dataset.award}` : '';
+    // Handy: wenig Platz → nur die letzte (wichtigste) Auszeichnung; das Film-Fenster zeigt alle
+    const awards = (active.dataset.award || '').split('·').map(t => t.trim()).filter(Boolean);
+    awardEl.textContent = awards.length ? `★ ${matchMedia('(max-width: 760px)').matches ? awards[awards.length - 1] : awards.join(' · ')}` : '';
     countEl.textContent = `${p2(clips.indexOf(active) + 1)} / ${p2(clips.length)}`;
     showInViewer(active);
   }

@@ -36,7 +36,7 @@
   }
   </script>
   <link rel="stylesheet" href="style.css?v=110">
-  <link rel="stylesheet" href="look-karten.css?v=16">
+  <link rel="stylesheet" href="look-karten.css?v=18">
 </head>
 <body>
 
@@ -62,7 +62,8 @@
       <h1 class="visually-hidden">Timothé Kimmel – Freelance Editor for sport, outdoor &amp; documentary</h1>
       <div class="hero-bar mono">
         <span>Up North — Denali auf die harte Tour</span>
-        <button class="hero-watch" data-video="youtube:qEK9n64dlRE" data-title="Denali auf die harte Tour">Watch with sound ↗</button>
+        <button class="hero-watch" data-video="youtube:qEK9n64dlRE" data-title="Denali auf die harte Tour" data-meta="Editor · Short documentary · Tobias Renggli · 2026"
+              data-credits="Director: Theresa Berenz; Edit: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle">Watch with sound ↗</button>
       </div>
     </section>
 
@@ -99,26 +100,32 @@
 
             <button class="clip" data-video="youtube:qEK9n64dlRE" data-duration="1430" data-preview="media/preview-denali.mp4"
               data-title="Denali auf die harte Tour" data-meta="Editor · Short documentary · Tobias Renggli · 2026"
+              data-credits="Director: Theresa Berenz; Edit: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle"
               data-thumb="media/thumbs/denali.jpg?v=2"></button>
 
             <button class="clip" data-video="youtube:c_zBys_uTHk" data-duration="58"
-              data-title="Gipfeli of Switzerland" data-meta="Junior Editor · Documentary · Tobias Renggli · 2024" data-award="EOFT Selection"
+              data-title="Gipfeli of Switzerland" data-meta="Junior Editor · Documentary · Tobias Renggli · 2024" data-award="EOFT Selection · 2nd Place Audience Award"
+              data-credits="Production: Simon Straetker; Director: Simon Straetker; Camera: Simon Straetker, Theresa Berenz, Janika Kamm, Janis Klinkenberg, Sammy Theurer, Heli Hoffmann, Milo Zanecchia; Drone: Janis Klinkenberg, Simon Straetker; Edit: Janika Kamm; Junior Editor: Timothé Kimmel; Animation: Nico Dörle; Color grading: Silvia Lombardo; Sound design: Bony Stoev"
               data-thumb="media/thumbs/gipfeli.jpg?v=2"></button>
 
             <button class="clip" data-video="vimeo:1159707051" data-duration="95"
               data-title="Fehl am Platz" data-meta="Director · Editor · Short film · 2026"
+              data-credits="Director · Writer · Lighting: Timothé Kimmel; Camera · Lighting: Christian Thiele; Sound · Production assistant: Émile Tiemann, Tim Helgers; Set runner: Noelle Schubert; Edit: Timothé Kimmel; Grading · Sound design: Christian Thiele; Cast: Dirk Baier (coach), Johannes Oeljeklaus (player)"
               data-thumb="media/thumbs/fehl-am-platz.jpg?v=2"></button>
 
             <button class="clip" data-video="youtube:lmGJY6_9Zt0" data-duration="607"
-              data-title="Why I needed a night outside. Solo." data-meta="Editor · Travel vlog · Wiebke Lühmann · 2025"
+              data-title="Why I needed a night outside. Solo." data-meta="Editor · VFX · Travel vlog · Wiebke Lühmann · 2025"
+              data-credits="Filmed by: Wiebke Lühmann; Edit · VFX: Timothé Kimmel"
               data-thumb="media/thumbs/night-outside.jpg?v=2"></button>
 
             <button class="clip" data-video="youtube:7GFW0JM0Wo0" data-duration="19"
-              data-title="Autumn" data-meta="Camera · Editor · MTB film · Julius Kowaltschik · 2024"
+              data-title="Autumn" data-meta="Camera · Editor · MTB film · Passion project · 2024"
+              data-credits="Camera · Edit: Timothé Kimmel; Rider: Julius Kowaltschik"
               data-thumb="media/thumbs/autumn.jpg?v=2"></button>
 
             <button class="clip" data-video="vimeo:836962035:14b866cf9f" data-duration="60"
-              data-title="FUJIFILM X-H2s" data-meta="Editor · Trailer · Fujifilm – Visual Storytelling with Sarah Ziegler · 2023"
+              data-title="FUJIFILM X-H2s" data-meta="Editor · VFX · Trailer · Fujifilm – Visual Storytelling with Sarah Ziegler · 2023"
+              data-credits="Production: Simon Straetker; Director: Chris Keller; Camera: Chris Keller; Drone: Tim Henn; Edit (full version): Janika Kamm; Edit (short version): Timothé Kimmel; Text · Narrator: Sarah Ziegler; Color grading: Chris Keller; VFX: Timothé Kimmel; Sound design: Lukas Krüger"
               data-thumb="media/thumbs/fujifilm.jpg?v=2"></button>
 
             <button class="clip" data-status="in-post" data-duration="180"
@@ -183,12 +190,16 @@
   <!-- Video player -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video" hidden>
     <button class="lightbox-close mono" aria-label="Close">Close ✕</button>
-    <div class="lightbox-frame"></div>
+    <div class="lightbox-inner">
+      <div class="lightbox-frame"></div>
+      <div class="lightbox-info" hidden></div>
+      <div class="lightbox-credits" hidden><dl></dl></div>
+    </div>
   </div>
 
   <!-- Eigener Cursor über Viewer und Clips (nur mit Maus) -->
   <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
 
-  <script src="main.js?v=111"></script>
+  <script src="main.js?v=113"></script>
 </body>
 </html>

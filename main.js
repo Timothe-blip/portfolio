@@ -64,6 +64,24 @@ const info = lightbox.querySelector('.lightbox-info');
 const ROLES = /^(editor|senior editor|junior editor|director|camera|colorist|sound design|vfx)$/i;
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const creditsBox = lightbox.querySelector('.lightbox-credits');
+// Lorbeerzweig (links); rechts gespiegelt. Klassischer Festival-Kranz: breite Blattpaare am gebogenen Stiel
+const LAUREL = (() => {
+  const R = 34, CX = 40, CY = 42, A0 = 100, A1 = 238, rad = d => d * Math.PI / 180;
+  const pt = d => [CX + R * Math.cos(rad(d)), CY + R * Math.sin(rad(d))];
+  const leaf = ([x, y], len, w, deg) =>
+    `<path d="M0 0C${(len * .25).toFixed(1)} ${-w} ${(len * .75).toFixed(1)} ${-w * .9} ${len} 0C${(len * .7).toFixed(1)} ${w * .55} ${(len * .25).toFixed(1)} ${w * .6} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(0)})"/>`;
+  let l = '';
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), d = A0 + 10 + t * (A1 - A0 - 22), tan = d + 90;
+    const len = 17 - t * 5, w = 6.4 - t * 1.6;
+    l += leaf(pt(d), len, w, tan - 38);            // außen
+    l += leaf(pt(d + 6), len * .82, w * .8, tan + 30); // innen
+  }
+  l += leaf(pt(A1 - 4), 12, 4.6, A1 + 90 - 6);      // Spitze
+  const [x0, y0] = pt(A0), [x1, y1] = pt(A1 - 4);
+  return `<svg class="lb-laurel-b" viewBox="0 0 50 80" aria-hidden="true"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>${l}</svg>`;
+})();
 function setCredits(open) {
   creditsBox.hidden = !open;
   lightbox.classList.toggle('credits-open', open);
@@ -80,7 +98,11 @@ function fillInfo(card, title) {
   // Credits: „Rolle: Name, Name; Rolle: Name“ → aufklappbare Liste
   const credits = (card.dataset.credits || '').split(';').map(t => t.split(':')).filter(c => c.length > 1)
     .map(([k, ...v]) => `<div><dt>${esc(k.trim())}</dt><dd>${esc(v.join(':').trim())}</dd></div>`).join('');
-  const award = (card.dataset.award || '').split('·').map(t => t.trim()).filter(Boolean).map(a => `<span class="lb-award">${esc(a)}</span>`).join('');
+  // Festival-Lorbeeren (data-laurels="Oben: Unten; …"), sonst die einfachen Kapseln aus data-award
+  const award = card.dataset.laurels
+    ? card.dataset.laurels.split(';').map(t => t.split(':').map(x => x.trim())).filter(([a]) => a)
+        .map(([top, bot]) => `<span class="lb-laurel">${LAUREL}<span class="lb-laurel-t"><small>${esc(top)}</small><b>${esc(bot || '')}</b></span>${LAUREL.replace('<svg', '<svg style="transform:scaleX(-1)"')}</span>`).join('')
+    : (card.dataset.award || '').split('·').map(t => t.trim()).filter(Boolean).map(a => `<span class="lb-award">${esc(a)}</span>`).join('');
   info.innerHTML = `<div class="lb-head"><h3 class="lb-title">${esc(title)}</h3>${award}</div>` +
     (facts.length ? `<ul class="lb-facts">${facts.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('')}</ul>` : '');
   creditsBox.querySelector('dl').innerHTML = credits;

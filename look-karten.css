@@ -323,3 +323,27 @@ body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; anim
 /* Ohne Trennlinien; dafür etwas mehr Luft zwischen meinen Facts und den übrigen Credits */
 .lb-facts li, .lightbox-credits dl div { border-top: 0; padding-top: 0; }
 .lightbox-credits { padding-top: 14px; }
+/* Festival-Lorbeeren im Film-Fenster */
+.lb-head { column-gap: 26px; }
+.lb-laurel { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+.lb-laurel-b { width: 24px; height: 46px; flex: none; fill: currentColor; opacity: .9; }
+.lb-laurel-t { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; }
+.lb-laurel-t small { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.lb-laurel-t b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+@media (max-width: 760px) { .lb-head { column-gap: 16px; } .lb-laurel-b { width: 20px; height: 38px; } .lb-laurel-t b { font-size: 13px; } }
+.lb-laurel-b { width: 26px; height: 44px; opacity: .85; }
+.lb-laurel { gap: 4px; }
+/* Kranz größer und kräftiger, wie bei Festival-Laurels; Text dazwischen mit Linie */
+.lb-laurel { gap: 2px; color: #e9ecee; }
+.lb-laurel-b { width: 34px; height: 56px; opacity: 1; }
+.lb-laurel-t { padding: 0 2px; }
+.lb-laurel-t small { font-size: 10.5px; letter-spacing: .18em; color: rgba(255,255,255,.75); padding-bottom: 3px; }
+.lb-laurel-t b { font-size: 16px; letter-spacing: .02em; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,.35); padding-top: 4px; }
+@media (max-width: 760px) { .lb-laurel-b { width: 28px; height: 46px; } .lb-laurel-t b { font-size: 13px; } }
+/* Handy: beide Kränze nebeneinander */
+@media (max-width: 760px) {
+  .lb-head { column-gap: 12px; }
+  .lb-laurel-b { width: 22px; height: 38px; }
+  .lb-laurel-t small { font-size: 9px; letter-spacing: .12em; }
+  .lb-laurel-t b { font-size: 12px; }
+}

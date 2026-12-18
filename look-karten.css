@@ -320,3 +320,6 @@ body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; anim
 /* Meine Facts etwas kräftiger als die übrigen Credits */
 .lb-facts li { color: #fff; font-size: 15px; border-top-color: rgba(255,255,255,.3); }
 @media (max-width: 760px) { .lb-facts li { font-size: 14px; } }
+/* Ohne Trennlinien; dafür etwas mehr Luft zwischen meinen Facts und den übrigen Credits */
+.lb-facts li, .lightbox-credits dl div { border-top: 0; padding-top: 0; }
+.lightbox-credits { padding-top: 14px; }

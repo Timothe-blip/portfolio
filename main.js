@@ -49,10 +49,11 @@ let lastFocus = null;
 function embedUrl(spec) {
   const [platform, id, hash] = spec.split(':');
   if (platform === 'youtube') {
-    return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    // loop + playlist=ID: Film startet am Ende neu → kein Vorschlags-Bildschirm mit fremden Videos
+    return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&loop=1&playlist=${id}`;
   }
   if (platform === 'vimeo') {
-    return `https://player.vimeo.com/video/${id}?${hash ? `h=${hash}&` : ''}autoplay=1&dnt=1&title=0&byline=0&portrait=0`;
+    return `https://player.vimeo.com/video/${id}?${hash ? `h=${hash}&` : ''}autoplay=1&loop=1&dnt=1&title=0&byline=0&portrait=0`;
   }
   return null;
 }

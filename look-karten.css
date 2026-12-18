@@ -309,3 +309,14 @@ body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; anim
 @media (max-width: 760px) { .lightbox-nav { display: none; } }
 /* Eingebettete Player (v. a. Vimeo): im Dark Mode malt der Browser sonst eine weiße Fläche hinter den Player → weiße Ränder */
 .lightbox-frame iframe { color-scheme: light; background: #000; display: block; }
+/* Info untereinander: Titel → meine Key Facts → übrige Credits; Facts im selben Raster wie die Credits, damit die Spalten bündig sind */
+.lightbox-info { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+.lb-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 32px; }
+.lb-facts li { max-width: none; min-width: 0; }
+.lightbox-credits { padding-top: 6px; }
+@media (max-width: 760px) {
+  .lb-facts { grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+}
+/* Meine Facts etwas kräftiger als die übrigen Credits */
+.lb-facts li { color: #fff; font-size: 15px; border-top-color: rgba(255,255,255,.3); }
+@media (max-width: 760px) { .lb-facts li { font-size: 14px; } }

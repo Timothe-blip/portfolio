@@ -61,15 +61,13 @@ function embedUrl(spec) {
 // Infos unter dem Film: Titel, Auszeichnung und die Angaben aus data-meta
 // („Rolle · … · Format · Kunde · Jahr“) als kleine Felder wie bei About
 const info = lightbox.querySelector('.lightbox-info');
-const ROLES = /^(editor|junior editor|director|camera|colorist|sound design|vfx)$/i;
+const ROLES = /^(editor|senior editor|junior editor|director|camera|colorist|sound design|vfx)$/i;
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const creditsBox = lightbox.querySelector('.lightbox-credits');
 function setCredits(open) {
   creditsBox.hidden = !open;
   lightbox.classList.toggle('credits-open', open);
-  if (open) requestAnimationFrame(() => creditsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-  else lightbox.scrollTop = 0;
-  info.querySelector('.lb-credits-btn')?.setAttribute('aria-expanded', open);
+  lightbox.scrollTop = 0;
 }
 function fillInfo(card, title) {
   const parts = (card.dataset.meta || '').split('·').map(t => t.trim()).filter(Boolean);
@@ -84,11 +82,10 @@ function fillInfo(card, title) {
     .map(([k, ...v]) => `<div><dt>${esc(k.trim())}</dt><dd>${esc(v.join(':').trim())}</dd></div>`).join('');
   const award = (card.dataset.award || '').split('·').map(t => t.trim()).filter(Boolean).map(a => `<span class="lb-award">${esc(a)}</span>`).join('');
   info.innerHTML = `<div class="lb-head"><h3 class="lb-title">${esc(title)}</h3>${award}</div>` +
-    (facts.length ? `<ul class="lb-facts">${facts.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('')}</ul>` : '') +
-    (credits ? `<button type="button" class="lb-credits-btn" aria-expanded="false">Full credits</button>` : '');
+    (facts.length ? `<ul class="lb-facts">${facts.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('')}</ul>` : '');
   creditsBox.querySelector('dl').innerHTML = credits;
-  setCredits(false);
-  info.querySelector('.lb-credits-btn')?.addEventListener('click', () => setCredits(creditsBox.hidden));
+  // Credits immer sichtbar (kein Aufklappen); Fenster scrollt, wenn sie nicht mehr reinpassen
+  setCredits(!!credits);
   info.hidden = false;
 }
 

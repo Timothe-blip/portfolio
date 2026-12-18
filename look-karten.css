@@ -286,20 +286,24 @@ body.is-dragging .ct-next { background: rgba(127,168,194,.26); color: #fff; anim
 .lb-credits-btn[aria-expanded="true"]::after { content: "–"; }
 .lb-credits-btn:hover, .lb-credits-btn[aria-expanded="true"] { color: #fff; }
 .lightbox-credits[hidden] { display: none; }
-.lightbox-credits { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-.lightbox-credits dl { margin: 0; display: grid; gap: 14px; }
+.lightbox-credits { padding-bottom: 8px; }
+.lightbox-credits dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 32px; }
 .lightbox-credits dl div { border-top: 1px solid rgba(255,255,255,.14); padding-top: 8px; }
 .lightbox-credits dt { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.5); margin-bottom: 2px; }
 .lightbox-credits dd { margin: 0; font-size: 14px; line-height: 1.4; color: #e3e6e8; }
-.lightbox-inner { transition: width .35s cubic-bezier(.2,.8,.2,1); }
-@media (min-width: 901px) {
-  .lightbox.credits-open .lightbox-inner { width: min(1400px, 100%, calc(68vh * 16 / 9 + 340px)); display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 22px; align-items: start; }
-  .lightbox.credits-open .lightbox-frame { grid-column: 1; grid-row: 1; }
-  .lightbox.credits-open .lightbox-info { grid-column: 1; grid-row: 2; }
-  .lightbox.credits-open .lightbox-credits { grid-column: 2; grid-row: 1 / 3; align-self: stretch; max-height: 82vh; padding-right: 6px; }
-}
-@media (max-width: 900px) {
-  .lightbox-credits { max-height: 30vh; }
+/* Credits offen: das Fenster selbst scrollt, Video bleibt groß, nichts wird abgeschnitten */
+.lightbox { display: flex; }
+.lightbox[hidden] { display: none; }
+.lightbox-inner { margin: auto; }
+.lightbox.credits-open { overflow-y: auto; touch-action: pan-y; }
+.lightbox-close { position: fixed; z-index: 2; }
+@media (max-width: 760px) {
   .lightbox-credits dl { grid-template-columns: 1fr 1fr; gap: 12px 18px; }
   .lightbox-credits dd { font-size: 13px; }
 }
+/* Film-Fenster: Pfeile zum vorherigen/nächsten Film (nur Desktop) */
+.lightbox-nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 2; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; line-height: 1; color: rgba(255,255,255,.6); background: none; border: 0; cursor: pointer; transition: color .2s, background .2s; }
+.lightbox-nav:hover { color: #fff; background: rgba(255,255,255,.1); }
+.lb-prev { left: max(4px, calc((100vw - min(1400px, 100vw - 2 * var(--gutter), 72vh * 16 / 9)) / 4 - 24px)); }
+.lb-next { right: max(4px, calc((100vw - min(1400px, 100vw - 2 * var(--gutter), 72vh * 16 / 9)) / 4 - 24px)); }
+@media (max-width: 760px) { .lightbox-nav { display: none; } }

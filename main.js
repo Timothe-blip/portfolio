@@ -66,6 +66,8 @@ const creditsBox = lightbox.querySelector('.lightbox-credits');
 function setCredits(open) {
   creditsBox.hidden = !open;
   lightbox.classList.toggle('credits-open', open);
+  if (open) requestAnimationFrame(() => creditsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  else lightbox.scrollTop = 0;
   info.querySelector('.lb-credits-btn')?.setAttribute('aria-expanded', open);
 }
 function fillInfo(card, title) {
@@ -89,10 +91,26 @@ function fillInfo(card, title) {
   info.hidden = false;
 }
 
+// Vor/zurück zwischen den Filmen der Timeline, ohne das Fenster zu schließen (Pfeile oder ←/→-Tasten)
+const FILMS = [...document.querySelectorAll('.clip[data-video]')];
+let curIdx = -1;
+function stepFilm(d) {
+  if (lightbox.hidden || !FILMS.length) return;
+  openVideo(FILMS[((curIdx < 0 ? 0 : curIdx) + d + FILMS.length) % FILMS.length]);
+}
+lightbox.querySelector('.lb-prev').addEventListener('click', () => stepFilm(-1));
+lightbox.querySelector('.lb-next').addEventListener('click', () => stepFilm(1));
+document.addEventListener('keydown', e => {
+  if (lightbox.hidden) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stepFilm(-1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepFilm(1); }
+});
+
 function openVideo(card) {
   const url = embedUrl(card.dataset.video || '');
   if (!url) return;
   lastFocus = card;
+  curIdx = FILMS.indexOf(card); if (curIdx < 0) curIdx = FILMS.findIndex(f => f.dataset.video === card.dataset.video);
   const title = card.dataset.title || card.querySelector('h3')?.textContent || 'Video';
   frame.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${title}"></iframe>`;
   fillInfo(card, title);
@@ -130,10 +148,10 @@ document.querySelectorAll('[data-video]').forEach(card => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVideo(card); }
   });
 });
-lightbox.addEventListener('click', e => { if (e.target === lightbox || e.target.classList.contains('lightbox-inner')) closeVideo(); });
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeVideo(); });
 // Hintergrund nicht mitscrollen, solange der Film offen ist – ohne die Seite selbst zu sperren
 // (das Sperren der Seite bringt Safari am iPhone dazu, den Viewer-Bereich nicht mehr festzuhalten).
-['touchmove', 'wheel'].forEach(type => lightbox.addEventListener(type, e => { if (!e.target.closest('.lightbox-credits')) e.preventDefault(); }, { passive: false }));
+['touchmove', 'wheel'].forEach(type => lightbox.addEventListener(type, e => { if (!lightbox.classList.contains('credits-open')) e.preventDefault(); }, { passive: false }));
 lightbox.querySelector('.lightbox-close').addEventListener('click', closeVideo);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lightbox.hidden) closeVideo(); });
 

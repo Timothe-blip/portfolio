@@ -83,14 +83,14 @@ items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-vis
 /* Handy: seitlich wischen bewegt den Streifen */
 ['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
 /* Handy: im Filmbereich folgt der Streifen dem Finger direkt, seitlich wie nach unten, mit kurzem Nachgleiten */
-let tx=null,ty=0,lock=0,v=0,lt=0,glide=0,nat=false;const stopGlide=()=>{cancelAnimationFrame(glide);glide=0};
-pin.addEventListener('touchstart',e=>{stopGlide();tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0;v=0;nat=false;lt=performance.now()},{passive:true});
+let tx=null,ty=0,lock=0,v=0,lt=0,glide=0,nat=false;const pinEnd=()=>reel.offsetTop+reel.offsetHeight-innerHeight;/* hier endet der Filmbereich */const stopGlide=()=>{cancelAnimationFrame(glide);glide=0};
+pin.addEventListener('touchstart',e=>{stopGlide();tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0;v=0;nat=getY()>=pinEnd()-2;/* nach den Filmen: ganz normales Scrollen */lt=performance.now()},{passive:true});
 pin.addEventListener('touchmove',e=>{if(nat||e.touches.length>1)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;
  if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(getY()<=0&&y>ty&&dy>=dx){nat=true;return}/* ganz oben nach unten ziehen: normales Neuladen bleibt */
   e.preventDefault();if(dx<10&&dy<10)return;lock=dx>dy*2?1:2}
- e.preventDefault();const d=lock===1?(tx-x)/RATIO:(ty-y)*1.6,/* nach unten: jeder Fingerweg zählt mehr, damit man nicht so viel wischen muss */n=performance.now(),dt=Math.max(n-lt,1);v=v*.4+(d/dt)*.6;lt=n;SC.scrollBy({top:d,behavior:'instant'});tx=x;ty=y},{passive:false});
+ e.preventDefault();const d=lock===1?(tx-x)/RATIO:(ty-y)*(getY()<pinEnd()-1?1.4:1),/* nach unten: im Filmbereich zählt jeder Fingerweg etwas mehr, danach normal */n=performance.now(),dt=Math.max(n-lt,1);v=v*.4+(d/dt)*.6;lt=n;SC.scrollBy({top:d,behavior:'instant'});tx=x;ty=y},{passive:false});
 pin.addEventListener('touchend',()=>{if(nat||!lock||performance.now()-lt>80||Math.abs(v)<.15)return;const vert=lock===2,cap=vert?7:4,dk=vert?.955:.93;let s=Math.max(Math.min(v,cap),-cap)*16,last=performance.now();
- const step=n=>{const f=Math.min((n-last)/16,3);last=n;s*=Math.pow(dk,f);if(Math.abs(s)<.5){glide=0;return}SC.scrollBy({top:s*f,behavior:'instant'});glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)},{passive:true});
+ const step=n=>{const f=Math.min((n-last)/16,3);last=n;s*=Math.pow(dk,f);if(Math.abs(s)<.5){glide=0;return}const y=getY(),e2=pinEnd();if(s>0&&y+s*f>=e2){if(y<e2)SC.scrollBy({top:e2-y,behavior:'instant'});glide=0;return}/* Schwung stoppt am Ende der Filme */SC.scrollBy({top:s*f,behavior:'instant'});glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)},{passive:true});
 /* Datei ablegen: kurzer Hinweis, dann öffnet sich die Mail mit den Dateinamen (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});

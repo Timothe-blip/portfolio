@@ -88,9 +88,9 @@ pin.addEventListener('touchstart',e=>{stopGlide();tx=e.touches[0].clientX;ty=e.t
 pin.addEventListener('touchmove',e=>{if(nat||e.touches.length>1)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;
  if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(getY()<=0&&y>ty&&dy>=dx){nat=true;return}/* ganz oben nach unten ziehen: normales Neuladen bleibt */
   e.preventDefault();if(dx<10&&dy<10)return;lock=dx>dy*2?1:2}
- e.preventDefault();const d=lock===1?(tx-x)/RATIO:ty-y,n=performance.now(),dt=Math.max(n-lt,1);v=v*.4+(d/dt)*.6;lt=n;SC.scrollBy({top:d,behavior:'instant'});tx=x;ty=y},{passive:false});
-pin.addEventListener('touchend',()=>{if(nat||!lock||performance.now()-lt>80||Math.abs(v)<.15)return;let s=Math.max(Math.min(v,4),-4)*16,last=performance.now();
- const step=n=>{const f=Math.min((n-last)/16,3);last=n;s*=Math.pow(.93,f);if(Math.abs(s)<.5){glide=0;return}SC.scrollBy({top:s*f,behavior:'instant'});glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)},{passive:true});
+ e.preventDefault();const d=lock===1?(tx-x)/RATIO:(ty-y)*1.6,/* nach unten: jeder Fingerweg zählt mehr, damit man nicht so viel wischen muss */n=performance.now(),dt=Math.max(n-lt,1);v=v*.4+(d/dt)*.6;lt=n;SC.scrollBy({top:d,behavior:'instant'});tx=x;ty=y},{passive:false});
+pin.addEventListener('touchend',()=>{if(nat||!lock||performance.now()-lt>80||Math.abs(v)<.15)return;const vert=lock===2,cap=vert?7:4,dk=vert?.955:.93;let s=Math.max(Math.min(v,cap),-cap)*16,last=performance.now();
+ const step=n=>{const f=Math.min((n-last)/16,3);last=n;s*=Math.pow(dk,f);if(Math.abs(s)<.5){glide=0;return}SC.scrollBy({top:s*f,behavior:'instant'});glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)},{passive:true});
 /* Datei ablegen: kurzer Hinweis, dann öffnet sich die Mail mit den Dateinamen (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});

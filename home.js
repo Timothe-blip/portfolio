@@ -165,13 +165,15 @@ pin.addEventListener('wheel',e=>{if(e.ctrlKey)return;const n=performance.now();i
 /* Easter Eggs wie im Schnittprogramm (nur mit Tastatur, nur bei den Filmen) */
 {const inFilms=()=>getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6,end=()=>reel.offsetTop+reel.offsetHeight-innerHeight,typing=e=>e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
  /* J/K/L: L spielt vorwärts durch die Filme, nochmal L = schneller, J rückwärts, K hält an */
- let sp=0,run=0,lastT=0;const stop=()=>{sp=0;cancelAnimationFrame(run);run=0};
+ let sp=0,run=0,lastT=0,aY=0,aT=0;const stop=()=>{sp=0;cancelAnimationFrame(run);run=0};
  const roll=n=>{const dt=Math.min(n-lastT,50);lastT=n;const y=getY(),t=y+sp*dt*.3;if((sp>0&&y>=end()-1)||(sp<0&&y<=0)){stop();return}toY(Math.max(0,Math.min(t,end())),'instant');run=requestAnimationFrame(roll)};
  addEventListener('keydown',e=>{if(!lb.hidden||typing(e)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='k'&&sp){stop();e.preventDefault();return}
   if((k==='l'||k==='j')&&inFilms()){e.preventDefault();const d=k==='l'?1:-1;sp=Math.sign(sp)===d?Math.max(-4,Math.min(4,sp*2)):d;if(!run){lastT=performance.now();run=requestAnimationFrame(roll)}return}
   /* Pfeiltasten hoch/runter: genau einen Film weiter oder zurück, wie von Schnitt zu Schnitt */
-  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.shiftKey&&inFilms()){const i=(act<0?0:act)+(e.key==='ArrowDown'?1:-1);if(i<0||i>=FILMS.length)return;e.preventDefault();stop();go(i===0?0:yOf(i))}});
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.shiftKey&&inFilms()){const Y=i=>i===0?0:yOf(i)+14/RATIO,y=performance.now()-aT<700?aY:getY(),n=FILMS.length;/* schnell hintereinander: vom letzten Ziel aus weiter */let i=-1;/* nach der Position suchen, nicht nach dem gerade gezeigten Film */
+   if(e.key==='ArrowDown'){for(let j=0;j<n;j++)if(Y(j)>y+2){i=j;break}}else{for(let j=n-1;j>=0;j--)if(Y(j)<y-2){i=j;break}}
+   if(i<0)return;e.preventDefault();stop();aY=Y(i);aT=performance.now();go(aY)}});
  ['wheel','touchstart','mousedown'].forEach(t=>addEventListener(t,()=>{if(sp)stop()},{passive:true}));
  /* Cmd+K / Strg+K: Schnitt an der Stelle, wo die Maus gerade über einem Film ist */
  let mx=-1,my=-1;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{passive:true});

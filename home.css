@@ -129,3 +129,5 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 .cutfx b{position:absolute;margin:0;transition:transform .16s cubic-bezier(.2,.8,.2,1)!important}
 .cutfx i{position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--red);transition:transform .22s cubic-bezier(.6,0,.2,1)}
 .slot.cutting>b{visibility:hidden}
+/* Seitliches Wischen soll die Timeline bewegen, nicht im Browser zurückblättern */
+html,body{overscroll-behavior-x:none}

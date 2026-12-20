@@ -83,7 +83,13 @@ items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-vis
 /* Handy: seitlich wischen bewegt den Streifen */
 ['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
 /* nur echtes Seitwärtswischen zählt, normales Scrollen bleibt unberührt */
-let tx=null,ty=0,lock=0;pin.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0},{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}if(lock===1&&getY()>=LEAD-2)SC.scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x;ty=y},{passive:true});
+let tx=null,ty=0,lock=0,vx=0,lt=0,glide=0;const stopGlide=()=>{cancelAnimationFrame(glide);glide=0};
+pin.addEventListener('touchstart',e=>{stopGlide();tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0;vx=0;lt=performance.now()},{passive:true});
+pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}
+ if(lock===1){const n=performance.now(),dt=Math.max(n-lt,1);vx=vx*.4+((tx-x)/dt)*.6;lt=n;SC.scrollBy({top:(tx-x)/RATIO,behavior:'instant'})}tx=x;ty=y},{passive:true});
+/* Handy: nach dem seitlichen Wischen leicht nachgleiten */
+pin.addEventListener('touchend',()=>{if(lock!==1||performance.now()-lt>80||Math.abs(vx)<.15)return;let v=Math.max(Math.min(vx,4),-4)*16,last=performance.now();
+ const step=n=>{const f=Math.min((n-last)/16,3);last=n;v*=Math.pow(.93,f);if(Math.abs(v)<.5){glide=0;return}SC.scrollBy({top:v*f/RATIO,behavior:'instant'});glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)},{passive:true});
 /* Datei ablegen: kurzer Hinweis, dann öffnet sich die Mail mit den Dateinamen (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});
@@ -152,3 +158,5 @@ slot.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey|
  at(430,()=>{a.style.transform=z.style.transform=''});
  at(560,()=>{ln.style.transform='';location.href=href});
  at(820,()=>{fx.remove();slot.classList.remove('cutting')})});
+/* Trackpad: links/rechts wischen bewegt die Timeline (wie auf der alten Seite) */
+pin.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;e.preventDefault();SC.scrollBy({top:e.deltaX*k/RATIO,behavior:'instant'})},{passive:false});

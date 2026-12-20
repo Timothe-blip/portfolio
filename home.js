@@ -1,0 +1,120 @@
+/* Filme: Reihenfolge hier = Reihenfolge auf der Seite.
+   v = youtube:ID oder vimeo:ID[:HASH] (weglassen = noch nicht fertig), s = Länge in Sekunden, loop = Vorschau, c = Credits */
+const M='media/', T=M+'thumbs/';
+const FILMS=[
+{id:'denali',t:'Denali auf die harte Tour',role:'Senior editor',kind:'Short documentary',client:'Tobias Renggli',year:2026,v:'youtube:qEK9n64dlRE',s:1430,loop:M+'preview-denali.mp4',c:'Director: Theresa Berenz; Senior editor: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle'},
+{id:'gipfeli',t:'Gipfeli of Switzerland',role:'Junior editor',kind:'Documentary',client:'Tobias Renggli',year:2024,v:'youtube:c_zBys_uTHk',s:58,img:T+'gipfeli.jpg',award:'Official selection EOFT 2025, second place in the audience award',c:'Production: Simon Straetker; Director: Simon Straetker; Camera: Simon Straetker, Theresa Berenz, Janika Kamm, Janis Klinkenberg, Sammy Theurer, Heli Hoffmann, Milo Zanecchia; Drone: Janis Klinkenberg, Simon Straetker; Edit: Janika Kamm; Junior editor: Timothé Kimmel; Animation: Nico Dörle; Color grading: Silvia Lombardo; Sound design: Bony Stoev'},
+{id:'fehl',t:'Fehl am Platz',role:'Director and editor',kind:'Short film',year:2026,v:'vimeo:1159707051',s:95,loop:M+'preview-fehl.mp4',c:'Director, writer, lighting: Timothé Kimmel; Camera, lighting: Christian Thiele; Sound, production assistant: Émile Tiemann, Tim Helgers; Set runner: Noelle Schubert; Edit: Timothé Kimmel; Grading, sound design: Christian Thiele; Cast: Dirk Baier (coach), Johannes Oeljeklaus (player)'},
+{id:'night',t:'Why I needed a night outside. Solo.',role:'Editor and VFX',kind:'Travel vlog',client:'Wiebke Lühmann',year:2025,v:'youtube:lmGJY6_9Zt0',s:607,img:T+'night-outside.jpg',c:'Filmed by: Wiebke Lühmann; Edit, VFX: Timothé Kimmel'},
+{id:'autumn',t:'Autumn',role:'Camera and editor',kind:'Mountain bike film',year:2024,v:'youtube:7GFW0JM0Wo0',s:19,loop:M+'preview-autumn.mp4',c:'Camera: Timothé Kimmel, Jonas Vogel; Edit: Timothé Kimmel; Rider: Julius Kowaltschik'},
+{id:'fujifilm',t:'Visual Storytelling with Sarah Ziegler',role:'Editor and VFX',kind:'Trailer',client:'Fujifilm, Black Forest Collective',year:2023,v:'vimeo:836962035:14b866cf9f',s:60,img:T+'fujifilm.jpg',c:'Production: Simon Straetker; Director: Chris Keller; Camera: Chris Keller; Drone: Tim Henn; Edit (full version): Janika Kamm; Edit (short version): Timothé Kimmel; Text, narrator: Sarah Ziegler; Color grading: Chris Keller; VFX: Timothé Kimmel; Sound design: Lukas Krüger'},
+{id:'enliven',t:'enliven',role:'',kind:'Mountain bike film',note:'In post-production',s:180,img:T+'enliven.jpg',c:''}];
+const len=s=>s<60?s+' sec':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min';
+const line=f=>[f.kind,f.client&&'for '+f.client,f.year].filter(Boolean).join(', ').replace(', for',' for');
+const $=q=>document.querySelector(q);
+function embed(f){const[k,id,h]=f.v.split(':');return k==='youtube'?`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&loop=1&playlist=${id}`:`https://player.vimeo.com/video/${id}?${h?`h=${h}&`:''}autoplay=1&loop=1&dnt=1&title=0&byline=0&portrait=0`}
+
+/* Der Filmstreifen ist die Seite: Scrollen schiebt ihn unter dem Abspielkopf durch. Erst Titelbild, dann Vorschau-Loop. */
+/* Ein Clip pro Film: Loop, sonst das Titelbild. */
+const CUTS=Object.fromEntries(FILMS.map(f=>[f.id,[[f.id==='denali'?'':f.loop?'loop':f.img,1.78]]]));
+const THUMB={fehl:T+'fehl-am-platz.jpg?v=2',autumn:T+'autumn.jpg?v=2'};
+const SHORT={denali:'Denali',gipfeli:'Gipfeli',fehl:'Fehl am Platz',night:'A night outside',autumn:'Autumn',fujifilm:'Fujifilm',enliven:'enliven'};
+const reel=$('#reel'),pin=$('.pin'),track=$('.track'),open7=$('.open'),name7=$('h1'),now7=$('.now'),tc=$('.tc'),idx=$('.index'),hero7=$('.open video'),css=document.documentElement.style;
+/* Name: schwarz auf Weiß, weiß im Bild (zweite Ebene im Video, an dessen Kante beschnitten) */
+const inv=document.createElement('div');inv.className='inv';inv.setAttribute('aria-hidden','true');const name2=name7.cloneNode(true);inv.append(name2);open7.append(inv);
+const dThumb=new Image();dThumb.src=T+'denali.jpg?v=2';dThumb.alt='';dThumb.className='dthumb';open7.append(dThumb);
+const MAIL='timothe@kimmel24.de',RATIO=1.6,WAIT=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='film';if(f.v)a.href='#film/'+f.id;a.setAttribute('aria-label',f.t);
+ a.innerHTML=CUTS[f.id].map(([s,r])=>!s?`<i class="gap" data-r="${r}"></i>`:s==='loop'?`<span class="cell" data-r="${r}"><img src="${THUMB[f.id]}" alt="" draggable="false"><video src="${f.loop}" muted loop playsinline preload="metadata"></video></span>`:`<span class="cell push" data-r="${r}"><img src="${s}" alt="" draggable="false"></span>`).join('');a.insertAdjacentHTML('beforeend',f.v?'<i class="tri"></i>':'<span class="post">In post-production</span>');if(!f.v)a.classList.add('wip');track.append(a)});open7.insertAdjacentHTML('beforeend','<i class="tri"></i>');
+const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches)$('.how').textContent='Tell me about your film:';
+idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href="#" data-i="${i}">${t}</a></li>`).join('');
+const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,act=-1,raf=0,small;
+const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
+function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
+ track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.25:1e9))+'px');
+ geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';draw(true)}
+const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
+function target(){return Math.min(Math.max((scrollY-reel.offsetTop-LEAD)*RATIO,0),max)}
+function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown)}
+function start(i){if(filmOpen)return;live=true;items[i].classList.add('live');if(i===0)open7.classList.remove('back');const v=items[i].querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}sync()}
+function draw(now){const t=target();if(cur===null||now||still)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
+ const p=cl((scrollY-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=track.querySelector('.gap').offsetWidth;
+ track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
+ const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);s.transform=`translate3d(${ox}px,${oy}px,0)`;inv.style.transform=`translate3d(${-ox}px,${-oy}px,0)`;s.width=mix(W,w0,e)+'px';s.height=mix(H,SH,e)+'px';s.visibility=cur>w0+AX?'hidden':'';
+ const fs=parseFloat(getComputedStyle(name7).fontSize),k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),nh=name7.offsetHeight;
+ name2.style.whiteSpace=name7.style.whiteSpace=small&&e<.5?'normal':'nowrap';
+ name2.style.opacity=name7.style.opacity=small?cl(Math.abs(e-.5)*7):1;name2.style.transform=name7.style.transform=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
+ const c=Math.round(mix(255,20,cl((e-.4)/.12)));css.setProperty('--nav',`rgb(${c},${c},${c})`);css.setProperty('--txt',cl(1-e*3));css.setProperty('--line',cl((e-.7)/.3));
+ now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
+ sync(e);let i=geo.findIndex(g=>cur<g.x+g.w+14);if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
+ const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');tc.innerHTML=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:''}else tc.innerHTML='<b>00:00</b>';
+ raf=Math.abs(target()-cur)>.4?requestAnimationFrame(()=>draw()):0}
+function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
+ q('h2').textContent=f?f.t:'Your film';now7.classList.toggle('long',!!f&&f.t.length>28);
+ q('.l1').textContent=f?line(f)+(f.role?'. '+f.role+'.':''):(matchMedia('(pointer:coarse)').matches?'Tell me about it:':'Drag a file onto the timeline or write to');
+ if(f)q('.l2').textContent=f.award||(f.v?f.note||'':'Not out yet');else q('.l2').textContent=MAIL;
+ const b=q('.play');b.hidden=f&&!f.v;b.classList.toggle('txt',!!f);b.href=f?'#film/'+f.id:'mailto:'+MAIL;b.textContent=f?'Play film, '+len(f.s):'Write an email';
+ idx.querySelectorAll('a').forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ if(small){const a=idx.children[i].firstChild;idx.scrollTo({left:a.offsetLeft-(idx.clientWidth-a.offsetWidth)/2,behavior:still?'auto':'smooth'})}
+ clearTimeout(timer);live=false;items.forEach((it,j)=>{it.classList.toggle('on',j===i);if(j!==i){it.classList.remove('live');it.querySelector('video')?.pause()}});pin.classList.toggle('first',i===0);if(i>0)open7.classList.add('back');
+ if(f){timer=setTimeout(()=>start(i),WAIT)}sync();
+ i===0&&!filmOpen?hero7.play().catch(()=>{}):hero7.pause()}
+/* Schluss: der leere Clip fährt von rechts an den Abspielkopf */
+function slide(){const r=last.getBoundingClientRect(),p=still?1:cl((innerHeight-r.top)/(innerHeight*.75));slot.style.transform=`translate3d(${(1-p)*(1-p)*70}%,0,0)`}
+addEventListener('scroll',slide,{passive:true});addEventListener('resize',slide);
+const go=y=>scrollTo({top:y,behavior:still?'auto':'smooth'});
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>draw())},{passive:true});
+let lw=0;addEventListener('resize',()=>{if(innerWidth!==lw||!small){lw=innerWidth;layout()}});addEventListener('load',layout);document.fonts?.ready.then(layout);layout();slide();
+idx.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(+a.dataset.i>LASTF?last.offsetTop:yOf(+a.dataset.i))}});
+$('nav').addEventListener('click',e=>{const h=e.target.getAttribute('href');if(!h)return;e.preventDefault();go(h==='#films'?yOf(0):$(h).offsetTop)});
+items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-visible'))scrollTo({top:yOf(i),behavior:'instant'})}));
+/* Handy: seitlich wischen bewegt den Streifen */
+['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
+let tx=null;pin.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;if(scrollY>=LEAD-2)scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x},{passive:true});
+/* Datei ablegen: Name erscheint als Clip, dann öffnet sich die Mail (kein Upload) */
+const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
+addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});
+addEventListener('dragover',e=>{if(files(e)){e.preventDefault();e.dataTransfer.dropEffect=slot.contains(e.target)?'copy':'none';slot.classList.toggle('over',slot.contains(e.target))}});
+addEventListener('drop',e=>{if(!files(e))return;e.preventDefault();depth=0;drag(false);slot.classList.remove('over');if(!slot.contains(e.target))return;
+ const b=slot.querySelector('b'),l=e.dataTransfer.files;b.textContent=l.length===1?l[0].name:l.length+' files';slot.classList.add('done');setTimeout(()=>location.href=slot.href,900);setTimeout(()=>{b.textContent='Drop your\nfootage';slot.classList.remove('done')},6000)});
+
+/* Film-Fenster wie auf der Online-Seite: liegt über der Seite, Pfeile zum vorigen/nächsten Film */
+const LAUREL = (() => {
+  const R = 34, CX = 40, CY = 42, A0 = 100, A1 = 238, rad = d => d * Math.PI / 180;
+  const pt = d => [CX + R * Math.cos(rad(d)), CY + R * Math.sin(rad(d))];
+  const leaf = ([x, y], len, w, deg) =>
+    `<path d="M0 0C${(len * .25).toFixed(1)} ${-w} ${(len * .75).toFixed(1)} ${-w * .9} ${len} 0C${(len * .7).toFixed(1)} ${w * .55} ${(len * .25).toFixed(1)} ${w * .6} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(0)})"/>`;
+  let l = '';
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), d = A0 + 10 + t * (A1 - A0 - 22), tan = d + 90;
+    const len = 17 - t * 5, w = 6.4 - t * 1.6;
+    l += leaf(pt(d), len, w, tan - 38);            // außen
+    l += leaf(pt(d + 6), len * .82, w * .8, tan + 30); // innen
+  }
+  l += leaf(pt(A1 - 4), 12, 4.6, A1 + 90 - 6);      // Spitze
+  const [x0, y0] = pt(A0), [x1, y1] = pt(A1 - 4);
+  return `<svg class="lb-laurel-b" viewBox="0 0 50 80" aria-hidden="true"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>${l}</svg>`;
+})();
+const LAURELS={gipfeli:'Official Selection: EOFT 2025; Audience Award: 2nd Place'};
+const lb=document.createElement('div');lb.id='lb';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');
+lb.innerHTML='<button class="x">Close</button><button class="step prev" aria-label="Previous film"></button><button class="step next" aria-label="Next film"></button><div class="in"><div class="fr"></div><div class="mob"><button class="prev">Previous</button><button class="next">Next</button></div><div class="tx"></div></div>';
+document.body.append(lb);
+const LIST=FILMS.filter(f=>f.v);let on=null,from=null;
+function showFilm(f,step){on=f;lb.setAttribute('aria-label',f.t);
+ lb.querySelector('.fr').innerHTML=`<iframe src="${embed(f)}" title="${f.t}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+ const facts=[['Role',f.role],['Format',f.kind],['Client',f.client],['Year',f.year]].filter(x=>x[1]),cr=f.c.split('; ').map(x=>{const[a,...b]=x.split(': ');return[a,b.join(': ')]}),dl=(c,a)=>`<dl class="${c}">${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+ const la=(LAURELS[f.id]||'').split(';').filter(Boolean).map(t=>{const[a,b]=t.split(':').map(x=>x.trim());return`<span class="la">${LAUREL}<span><small>${a}</small><b>${b||''}</b></span>${LAUREL.replace('<svg','<svg style="transform:scaleX(-1)"')}</span>`}).join('');
+ lb.querySelector('.tx').innerHTML=`<div class="hd"><h2>${f.t}</h2>${la}</div>`+dl('facts',facts)+dl('cr',cr);lb.scrollTop=0;
+ if(step)scrollTo({top:yOf(FILMS.indexOf(f)),behavior:'instant'})}
+function openLb(f,el){from=el;filmOpen=true;clearTimeout(timer);document.querySelectorAll('video').forEach(v=>v.pause());lb.hidden=false;document.documentElement.style.overflow='hidden';showFilm(f,false);lb.querySelector('.x').focus({preventScroll:true})}
+function closeLb(){lb.hidden=true;lb.querySelector('.fr').innerHTML='';document.documentElement.style.overflow='';filmOpen=false;cur=target();draw(true);start(act);if(act===0)hero7.play().catch(()=>{});
+ if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else now7.querySelector('.play').focus({preventScroll:true})}
+const stepLb=d=>showFilm(LIST[(LIST.indexOf(on)+d+LIST.length)%LIST.length],true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#film/"]');if(!a)return;e.preventDefault();e.stopPropagation();openLb(FILMS.find(f=>'#film/'+f.id===a.getAttribute('href')),a)},true);
+lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)closeLb();else if(e.target.closest('.prev'))stepLb(-1);else if(e.target.closest('.next'))stepLb(1)});
+addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'){e.preventDefault();stepLb(-1)}if(e.key==='ArrowRight'){e.preventDefault();stepLb(1)}
+ if(e.key==='Tab'){const a=[...lb.querySelectorAll('button,iframe')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed'),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}});
+{const m=location.hash.match(/^#film\/(\w+)/),f=m&&LIST.find(x=>x.id===m[1]);if(f){history.replaceState(null,'',location.pathname);addEventListener('load',()=>openLb(f,null))}}
+/* Sprung von anderen Seiten: #films (früher #work), #about, #contact */
+if(/^#(films|work|about|contact)$/.test(location.hash)){const h=location.hash;addEventListener('load',()=>setTimeout(()=>scrollTo({top:/films|work/.test(h)?yOf(0):$(h).offsetTop,behavior:'instant'}),60))}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Timothé Kimmel – Freelance Video Editor | Sport, Outdoor & Documentary</title>
   <meta name="description" content="Timothé Kimmel – freelance video editor based in Freiburg, Germany. Editing documentaries, commercials, short films and social content, with a focus on outdoor and sport stories.">
   <link rel="canonical" href="https://timothekimmel.de/">
@@ -39,173 +39,34 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="192x192" href="/media/icon/icon-192.png">
   <link rel="apple-touch-icon" href="/media/icon/icon-180.png">
-  <link rel="stylesheet" href="style.css?v=110">
-  <link rel="stylesheet" href="look-karten.css?v=25">
+  <link rel="preload" href="fonts/tk-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="home.css?v=1">
 </head>
 <body>
-
-  <header class="topbar">
-    <a href="#top" class="brand">Timothé Kimmel</a>
-    <nav>
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <main id="top">
-
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <!-- Hintergrund: eigener Denali-Loop.
-           data-landscape = Querformat (16:9), data-portrait = Hochformat (9:16) fürs Handy (leer = Querformat überall).
-           Zu jedem Namen gehören die Dateien -av1.mp4, -hevc.mp4 und -h264.mp4 im Ordner media/. -->
-      <div class="hero-media" data-landscape="media/banner-16x9" data-portrait="media/banner-9x16">
-        <video autoplay muted loop playsinline preload="auto" poster="media/banner-16x9-poster.jpg" aria-hidden="true"></video>
-      </div>
-      <h1 class="visually-hidden">Timothé Kimmel – Freelance Editor for sport, outdoor &amp; documentary</h1>
-      <div class="hero-bar mono">
-        <span>Up North — Denali auf die harte Tour</span>
-        <button class="hero-watch" data-video="youtube:qEK9n64dlRE" data-title="Denali auf die harte Tour" data-meta="Senior Editor · Short documentary · Tobias Renggli · 2026"
-              data-credits="Director: Theresa Berenz; Senior Editor: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle">Watch with sound ↗</button>
-      </div>
-    </section>
-
-    <!-- ============ WORK: Timeline ============
-         Jeder Clip = ein Projekt. Reihenfolge hier = Reihenfolge in der Timeline.
-         data-video    = youtube:ID  oder  vimeo:ID  oder  vimeo:ID:HASH  (weglassen = noch nicht fertig)
-         data-duration = Filmlänge in Sekunden (bestimmt die Clip-Breite und den Timecode)
-         data-status="in-post" = Projekt im Schnitt, nicht anklickbar -->
-    <section class="work" id="work">
-      <div class="tl-sticky">
-        <h2 class="visually-hidden">Work</h2>
-
-        <!-- Viewer: zeigt das Projekt unter dem Abspielkopf (wie der Viewer in Resolve) -->
-        <div class="tl-stage">
-          <div class="tl-frame">
-            <div class="tl-bar mono" aria-live="polite">
-              <span class="tl-count muted">01 / 07</span>
-              <span class="tl-title"></span>
-              <span class="tl-meta muted"></span>
-              <span class="tl-award" hidden></span>
-              <span class="vw-tc" aria-hidden="true">01:00:00:00</span>
-            </div>
-            <button class="tl-viewer" aria-label="Play film">
-              <img class="vw-still" alt="">
-              <video class="vw-video" muted loop playsinline preload="none" aria-hidden="true"></video>
-              <span class="vw-play mono" aria-hidden="true">Play film ↗</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="tl-viewport">
-          <div class="tl-track">
-            <div class="tl-ruler" aria-hidden="true"></div>
-
-            <button class="clip" data-video="youtube:qEK9n64dlRE" data-duration="1430" data-preview="media/preview-denali.mp4"
-              data-title="Denali auf die harte Tour" data-meta="Senior Editor · Short documentary · Tobias Renggli · 2026"
-              data-credits="Director: Theresa Berenz; Senior Editor: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle"
-              data-thumb="media/thumbs/denali.jpg?v=2"></button>
-
-            <button class="clip" data-video="youtube:c_zBys_uTHk" data-duration="58"
-              data-title="Gipfeli of Switzerland" data-meta="Junior Editor · Documentary · Tobias Renggli · 2024" data-award="EOFT Selection · 2nd Place Audience Award" data-laurels="Official Selection: EOFT 2025; Audience Award: 2nd Place"
-              data-credits="Production: Simon Straetker; Director: Simon Straetker; Camera: Simon Straetker, Theresa Berenz, Janika Kamm, Janis Klinkenberg, Sammy Theurer, Heli Hoffmann, Milo Zanecchia; Drone: Janis Klinkenberg, Simon Straetker; Edit: Janika Kamm; Junior Editor: Timothé Kimmel; Animation: Nico Dörle; Color grading: Silvia Lombardo; Sound design: Bony Stoev"
-              data-thumb="media/thumbs/gipfeli.jpg?v=2"></button>
-
-            <button class="clip" data-video="vimeo:1159707051" data-duration="95" data-preview="media/preview-fehl.mp4"
-              data-title="Fehl am Platz" data-meta="Director · Editor · Short film · 2026"
-              data-credits="Director · Writer · Lighting: Timothé Kimmel; Camera · Lighting: Christian Thiele; Sound · Production assistant: Émile Tiemann, Tim Helgers; Set runner: Noelle Schubert; Edit: Timothé Kimmel; Grading · Sound design: Christian Thiele; Cast: Dirk Baier (coach), Johannes Oeljeklaus (player)"
-              data-thumb="media/thumbs/fehl-am-platz.jpg?v=2"></button>
-
-            <button class="clip" data-video="youtube:lmGJY6_9Zt0" data-duration="607"
-              data-title="Why I needed a night outside. Solo." data-meta="Editor · VFX · Travel vlog · Wiebke Lühmann · 2025"
-              data-credits="Filmed by: Wiebke Lühmann; Edit · VFX: Timothé Kimmel"
-              data-thumb="media/thumbs/night-outside.jpg?v=2"></button>
-
-            <button class="clip" data-video="youtube:7GFW0JM0Wo0" data-duration="19" data-preview="media/preview-autumn.mp4"
-              data-title="Autumn" data-meta="Camera · Editor · MTB film · Passion project · 2024"
-              data-credits="Camera: Timothé Kimmel, Jonas Vogel; Edit: Timothé Kimmel; Rider: Julius Kowaltschik"
-              data-thumb="media/thumbs/autumn.jpg?v=2"></button>
-
-            <button class="clip" data-video="vimeo:836962035:14b866cf9f" data-duration="60"
-              data-title="Fujifilm – Visual Storytelling with Sarah Ziegler" data-meta="Editor · VFX · Trailer · Fujifilm · Black Forest Collective · 2023"
-              data-credits="Production: Simon Straetker; Director: Chris Keller; Camera: Chris Keller; Drone: Tim Henn; Edit (full version): Janika Kamm; Edit (short version): Timothé Kimmel; Text · Narrator: Sarah Ziegler; Color grading: Chris Keller; VFX: Timothé Kimmel; Sound design: Lukas Krüger"
-              data-thumb="media/thumbs/fujifilm.jpg?v=2"></button>
-
-            <button class="clip" data-status="in-post" data-duration="180"
-              data-title="enliven" data-meta="MTB film · In post – coming soon"
-              data-thumb="media/thumbs/enliven.jpg?v=2"></button>
-          </div>
-          <div class="tl-playhead" aria-hidden="true"></div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ============ ABOUT ============ -->
-    <section class="section about" id="about">
-      <div class="about-side">
-        <h2 class="section-title">About</h2>
-        <figure class="portrait">
-          <img src="media/portrait.jpg?v=3" alt="Timothé Kimmel" width="1060" height="1326" loading="lazy">
-        </figure>
-      </div>
-      <div class="about-body">
-        <p class="lead">I'm Timothé, a freelance editor based in Freiburg.</p>
-        <div class="about-text">
-          <p>It started with filming friends on mountain bikes, and I soon noticed the part I liked most was sitting down afterwards and cutting it together.</p>
-          <p>Today I edit documentaries, outdoor and sport films, commercials and social content.</p>
-          <p class="about-hl">I'm happiest with a pile of footage and a story hidden somewhere inside it.</p>
-        </div>
-        <ul class="facts mono">
-          <li><span>Focus</span>Documentary · Outdoor · Sport · Commercial</li>
-          <li><span>Tools</span>DaVinci Resolve Studio · Adobe CC · AI tools (Midjourney, Higgsfield)</li>
-          <li><span>Based in</span>Freiburg, Germany · Available worldwide</li>
-          <li><span>Languages</span>German · French · English</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section class="contact" id="contact">
-      <!-- Ende der Timeline: letzter Clip + freier Platz (= Mail-Link).
-           Mit Bild im Hintergrund: <img class="contact-bg" src="media/footer-bg.jpg" alt="" loading="lazy" decoding="async"> hier einfügen. -->
-      <p class="mono">Got footage that needs a story?</p>
-      <div class="ct-track">
-        <div class="ct-ruler mono" aria-hidden="true"></div>
-        <div class="ct-clip ct-last" aria-hidden="true"><img src="media/thumbs/enliven.jpg?v=2" alt="" loading="lazy"><span class="mono">Enliven</span></div>
-        <a class="ct-clip ct-next mono" href="mailto:timothe@kimmel24.de"><span>+ Drop your footage</span><span>timothe@kimmel24.de</span></a>
-        <div class="ct-head" aria-hidden="true"></div>
-      </div>
-      <div class="contact-links mono">
-        <a href="mailto:timothe@kimmel24.de">timothe@kimmel24.de</a>
-        <a href="https://www.instagram.com/timothe.kimmel/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.linkedin.com/in/timoth%C3%A9-kimmel-550a62231" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer mono">
-    <span>© <span id="year"></span> Timothé Kimmel · Video Editor &amp; Cutter, Freiburg</span>
-    <span class="footer-legal"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></span>
-    <a href="#top">Back to top ↑</a>
-  </footer>
-
-  <!-- Video player -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video" hidden>
-    <button class="lightbox-close mono" aria-label="Close">Close ✕</button>
-    <button class="lightbox-nav lb-prev" aria-label="Previous film">←</button>
-    <button class="lightbox-nav lb-next" aria-label="Next film">→</button>
-    <div class="lightbox-inner">
-      <div class="lightbox-frame"></div>
-      <div class="lightbox-info" hidden></div>
-      <div class="lightbox-credits" hidden><dl></dl></div>
-    </div>
-  </div>
-
-  <!-- Eigener Cursor über Viewer und Clips (nur mit Maus) -->
-  <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
-
-  <script src="main.js?v=120"></script>
+<main>
+<section id="reel" aria-label="Films"><div class="pin">
+ <h1>Timothé Kimmel</h1>
+ <nav><a href="#films">Films</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+ <div class="track"></div>
+ <a class="open" href="#film/denali" aria-label="Play Denali auf die harte Tour"><video autoplay muted loop playsinline poster="media/banner-16x9-poster.jpg"><source src="media/banner-16x9-av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'><source src="media/banner-16x9-h264.mp4" type="video/mp4"></video></a>
+ <p class="who">Video editor for documentary, outdoor and sport films. Based in Freiburg.</p>
+ <i class="head"></i>
+ <p class="tc" aria-hidden="true"></p>
+ <div class="now"><h2></h2><p class="l1"></p><p class="l2"></p><a class="play">Play film</a></div>
+ <ol class="index"></ol>
+</div></section>
+<section id="about"><img src="media/portrait.jpg?v=3" alt="Timothé Kimmel outdoors with a camping stove" loading="lazy">
+ <div><h2>I’m Timothé, a freelance editor in Freiburg.</h2>
+ <noscript><ul><li><a href="https://youtu.be/qEK9n64dlRE">Denali auf die harte Tour</a>, Short documentary. Senior editor.</li><li><a href="https://youtu.be/c_zBys_uTHk">Gipfeli of Switzerland</a>, Documentary. Junior editor.</li><li><a href="https://vimeo.com/1159707051">Fehl am Platz</a>, Short film. Director and editor.</li><li><a href="https://youtu.be/lmGJY6_9Zt0">Why I needed a night outside. Solo.</a>, Travel vlog. Editor and VFX.</li><li><a href="https://youtu.be/7GFW0JM0Wo0">Autumn</a>, Mountain bike film. Camera and editor.</li><li><a href="https://vimeo.com/836962035/14b866cf9f">Visual Storytelling with Sarah Ziegler</a>, Trailer. Editor and VFX.</li></ul></noscript>
+ <p>It started with filming friends on mountain bikes, and I soon noticed the part I liked most was sitting down afterwards and cutting it together.</p>
+ <p>Today I edit documentaries, outdoor and sport films, commercials and social content. I’m happiest with a pile of footage and a story hidden somewhere inside it.</p>
+ <p>I work in DaVinci Resolve Studio and Adobe CC, and speak German, French and English.</p></div></section>
+<section id="contact" aria-label="Contact"><div class="last"><p class="tc2" aria-hidden="true"><b>00:00</b>Your film</p><a class="slot" href="mailto:timothe@kimmel24.de"><b>Drop your
+footage</b></a></div>
+ <div class="end"><p class="how">Drag a file onto the timeline, or just write to me.</p>
+ <p class="links"><a href="mailto:timothe@kimmel24.de">timothe@kimmel24.de</a><a href="https://www.instagram.com/timothe.kimmel/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/timoth%C3%A9-kimmel-550a62231" target="_blank" rel="noopener">LinkedIn</a></p>
+ <footer>© 2026 Timothé Kimmel, video editor and Cutter, Freiburg <a href="/impressum.html">Impressum</a> <a href="/datenschutz.html">Datenschutz</a></footer></div></section>
+</main>
+<script src="home.js?v=1"></script>
 </body>
 </html>

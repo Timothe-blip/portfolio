@@ -162,3 +162,22 @@ slot.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey|
 /* Trackpad: links/rechts wischen bewegt die Timeline (wie auf der alten Seite) */
 let wAx=0,wT=0;/* pro Geste einmal entscheiden: seitlich oder hoch/runter */
 pin.addEventListener('wheel',e=>{if(e.ctrlKey)return;const n=performance.now();if(n-wT>200)wAx=0;wT=n;const ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY);if(!wAx){if(!ax&&!ay)return;wAx=ax>ay?1:2}if(wAx!==1)return;/* Safari: die Geste schon beim ersten Signal übernehmen */const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;e.preventDefault();SC.scrollBy({top:(ay>ax*3?e.deltaY:e.deltaX/RATIO)*k,behavior:'instant'})},{passive:false});
+/* Easter Eggs wie im Schnittprogramm (nur mit Tastatur, nur bei den Filmen) */
+{const inFilms=()=>getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6,end=()=>reel.offsetTop+reel.offsetHeight-innerHeight,typing=e=>e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
+ /* J/K/L: L spielt vorwärts durch die Filme, nochmal L = schneller, J rückwärts, K hält an */
+ let sp=0,run=0,lastT=0;const stop=()=>{sp=0;cancelAnimationFrame(run);run=0};
+ const roll=n=>{const dt=Math.min(n-lastT,50);lastT=n;const y=getY(),t=y+sp*dt*.14;if((sp>0&&y>=end()-1)||(sp<0&&y<=0)){stop();return}toY(Math.max(0,Math.min(t,end())),'instant');run=requestAnimationFrame(roll)};
+ addEventListener('keydown',e=>{if(!lb.hidden||typing(e)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='k'&&sp){stop();e.preventDefault();return}
+  if((k==='l'||k==='j')&&inFilms()){e.preventDefault();const d=k==='l'?1:-1;sp=Math.sign(sp)===d?Math.max(-4,Math.min(4,sp*2)):d;if(!run){lastT=performance.now();run=requestAnimationFrame(roll)}return}
+  /* Pfeiltasten: genau einen Film weiter oder zurück, wie von Schnitt zu Schnitt */
+  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.shiftKey&&inFilms()){e.preventDefault();stop();const i=Math.max(0,Math.min(FILMS.length-1,(act<0?0:act)+(e.key==='ArrowRight'?1:-1)));go(i===0?0:yOf(i))}});
+ ['wheel','touchstart','mousedown'].forEach(t=>addEventListener(t,()=>{if(sp)stop()},{passive:true}));
+ /* Cmd+K / Strg+K: Schnitt an der Stelle, wo die Maus gerade über einem Film ist */
+ let mx=-1,my=-1;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+ addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='k'||!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey||!lb.hidden||mx<0)return;
+  const cell=document.elementFromPoint(mx,my)?.closest('.film,.open');if(!cell)return;const i=cell===open7?0:items.indexOf(cell),f=FILMS[i];if(!f||!f.s)return;e.preventDefault();
+  const r=cell.getBoundingClientRect(),x=Math.round(mx-r.left),q=f.s*Math.min(Math.max(x/r.width,0),1),tc=String(Math.floor(q/60)).padStart(2,'0')+':'+String(Math.floor(q%60)).padStart(2,'0');
+  const b=document.createElement('div');b.className='blade';b.style.left=x+'px';b.innerHTML='<span>Cut at '+tc+'</span>';cell.append(b);setTimeout(()=>b.classList.add('go'),1100);setTimeout(()=>b.remove(),1500)});
+ /* Spät nachts ein kleiner Gruß beim letzten Feld */
+ const h=new Date().getHours();if(h>=22||h<5){const n=document.createElement('span');n.className='night';n.setAttribute('aria-hidden','true');n.textContent='Late night edit?';slot.prepend(n)}}

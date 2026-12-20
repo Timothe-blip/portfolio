@@ -131,3 +131,11 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 .slot.cutting>b{visibility:hidden}
 /* Seitliches Wischen soll die Timeline bewegen, nicht im Browser zurückblättern */
 html,body{overscroll-behavior-x:none}
+/* Cmd+K: roter Schnitt im Film, mit Timecode */
+.blade{position:absolute;z-index:5;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--red);pointer-events:none;transform-origin:50% 0;animation:blade .14s ease-in both;transition:opacity .35s}
+.blade span{position:absolute;left:8px;top:8px;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 6px;border-radius:3px}
+.blade.go{opacity:0}
+@keyframes blade{from{transform:scaleY(0)}to{transform:none}}
+/* Spät nachts: kleiner Gruß über "Let's cut your film." */
+.slot .night{font-size:16px;color:var(--soft);margin-bottom:8px}
+.dragging .slot .night,.slot.got .night{visibility:hidden}

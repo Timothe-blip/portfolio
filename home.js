@@ -35,15 +35,18 @@ const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
 const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
 function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
  track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.25:1e9))+'px');
- geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';setSnaps();W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
+ geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
 const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
-function target(){return Math.min(Math.max((scrollY-reel.offsetTop-LEAD)*RATIO,0),max)}
+function target(){return Math.min(Math.max((getY()-reel.offsetTop-LEAD)*RATIO,0),max)}
 function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown)}
 function start(i){if(filmOpen)return;live=true;items[i].classList.add('live');if(i===0)open7.classList.remove('back');const v=items[i].querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}sync()}
 /* Touch: Streifen folgt dem Finger direkt (kein Nachlaufen) */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
+/* Handy wie auf der alten Seite: <body> ist der Scrollbereich (CSS), sonst klappt Safari die Adressleiste
+   ständig auf und zu und meldet die Position nur stockend → Ruckeln. Desktop: unverändert das Fenster. */
+const SCR=TOUCH?document.body:null,SC=SCR||window,getY=()=>SCR?SCR.scrollTop:scrollY,toY=(y,b)=>SC.scrollTo({top:y,behavior:b});
 function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
- const p=cl((scrollY-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
+ const p=cl((getY()-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
  const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
  const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws=small&&e<.5?'normal':'nowrap';
@@ -66,25 +69,27 @@ function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
  i===0&&!filmOpen?hero7.play().catch(()=>{}):hero7.pause()}
 /* Schluss: der leere Clip fährt von rechts an den Abspielkopf */
 function slide(){const r=last.getBoundingClientRect(),p=still?1:cl((innerHeight-r.top)/(innerHeight*.75));put(slot,'transform',`translate3d(${(1-p)*(1-p)*70}%,0,0)`)}
-addEventListener('scroll',slide,{passive:true});addEventListener('resize',slide);
-const go=y=>scrollTo({top:y,behavior:still?'auto':'smooth'});
-addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>draw())},{passive:true});
+SC.addEventListener('scroll',slide,{passive:true});addEventListener('resize',slide);
+const go=y=>toY(y,still?'auto':'smooth');
+/* Handy: in jedem Bild die Scrollposition direkt lesen (wie die alte Seite), solange sich etwas bewegt */
+let poll=0,idle=0,lastY=-1;function tick(){const y=getY();if(y!==lastY){lastY=y;idle=0;draw();slide()}else idle++;poll=idle<30?requestAnimationFrame(tick):0}
+const kick=()=>{idle=0;if(!poll)poll=requestAnimationFrame(tick)};
+if(TOUCH){SC.addEventListener('scroll',kick,{passive:true});['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,kick,{passive:true}))}
+else addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>draw())},{passive:true});
 let lw=0;addEventListener('resize',()=>{if(innerWidth!==lw||!small){lw=innerWidth;layout()}});addEventListener('load',layout);document.fonts?.ready.then(layout);layout();slide();
 idx.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(+a.dataset.i>LASTF?last.offsetTop:yOf(+a.dataset.i))}});
 $('nav').addEventListener('click',e=>{const h=e.target.getAttribute('href');if(!h)return;e.preventDefault();go(h==='#films'?yOf(0):$(h).offsetTop)});
-items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-visible'))scrollTo({top:yOf(i),behavior:'instant'})}));
+items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-visible'))toY(yOf(i),'instant')}));
 /* Handy: seitlich wischen bewegt den Streifen */
 ['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
 /* nur echtes Seitwärtswischen zählt, normales Scrollen bleibt unberührt */
-let tx=null,ty=0,lock=0;pin.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0},{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}if(lock===1&&scrollY>=LEAD-2)scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x;ty=y},{passive:true});
-/* Touch: sanfte Haltepunkte bei jedem Film, damit Schwung nicht endlos weiterrollt */
-function setSnaps(){if(!TOUCH)return;let snaps=document.querySelector('.snaps');if(!snaps){snaps=document.createElement('div');snaps.className='snaps';snaps.setAttribute('aria-hidden','true');document.body.append(snaps)}const ys=[0,...geo.map((g,i)=>yOf(i))];snaps.innerHTML=ys.map(y=>`<i style="top:${Math.round(y)}px"></i>`).join('')}
+let tx=null,ty=0,lock=0;pin.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0},{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}if(lock===1&&getY()>=LEAD-2)SC.scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x;ty=y},{passive:true});
 /* Datei ablegen: Name erscheint als Clip, dann öffnet sich die Mail (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});
 addEventListener('dragover',e=>{if(files(e)){e.preventDefault();e.dataTransfer.dropEffect=slot.contains(e.target)?'copy':'none';slot.classList.toggle('over',slot.contains(e.target))}});
 addEventListener('drop',e=>{if(!files(e))return;e.preventDefault();depth=0;drag(false);slot.classList.remove('over');if(!slot.contains(e.target))return;
- const b=slot.querySelector('b'),l=e.dataTransfer.files;b.textContent=l.length===1?l[0].name:l.length+' files';slot.classList.add('done');setTimeout(()=>location.href=slot.href,900);setTimeout(()=>{b.textContent='Drop your\nfootage';slot.classList.remove('done')},6000)});
+ const b=slot.querySelector('b'),l=e.dataTransfer.files;b.textContent=l.length===1?l[0].name:l.length+' files';slot.classList.add('done');setTimeout(()=>location.href=slot.href,900);setTimeout(()=>{b.textContent='Let’s cut\nyour film.';slot.classList.remove('done')},6000)});
 
 /* Film-Fenster wie auf der Online-Seite: liegt über der Seite, Pfeile zum vorigen/nächsten Film */
 const LAUREL = (() => {
@@ -114,9 +119,9 @@ function showFilm(f,step){on=f;lb.setAttribute('aria-label',f.t);
  const facts=[['Role',f.role],['Format',f.kind],['Client',f.client],['Year',f.year]].filter(x=>x[1]),cr=f.c.split('; ').map(x=>{const[a,...b]=x.split(': ');return[a,b.join(': ')]}),dl=(c,a)=>`<dl class="${c}">${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
  const la=(LAURELS[f.id]||'').split(';').filter(Boolean).map(t=>{const[a,b]=t.split(':').map(x=>x.trim());return`<span class="la">${LAUREL}<span><small>${a}</small><b>${b||''}</b></span>${LAUREL.replace('<svg','<svg style="transform:scaleX(-1)"')}</span>`}).join('');
  lb.querySelector('.tx').innerHTML=`<div class="hd"><h2>${f.t}</h2>${la}</div>`+dl('facts',facts)+dl('cr',cr);lb.scrollTop=0;
- if(step)scrollTo({top:yOf(FILMS.indexOf(f)),behavior:'instant'})}
-function openLb(f,el){from=el;filmOpen=true;clearTimeout(timer);document.querySelectorAll('video').forEach(v=>v.pause());lb.hidden=false;document.documentElement.style.overflow='hidden';showFilm(f,false);lb.querySelector('.x').focus({preventScroll:true})}
-function closeLb(){lb.hidden=true;lb.querySelector('.fr').innerHTML='';document.documentElement.style.overflow='';filmOpen=false;cur=target();draw(true);start(act);if(act===0)hero7.play().catch(()=>{});
+ if(step)toY(yOf(FILMS.indexOf(f)),'instant')}
+function openLb(f,el){from=el;filmOpen=true;clearTimeout(timer);document.querySelectorAll('video').forEach(v=>v.pause());lb.hidden=false;(SCR||document.documentElement).style.overflow='hidden';showFilm(f,false);lb.querySelector('.x').focus({preventScroll:true})}
+function closeLb(){lb.hidden=true;lb.querySelector('.fr').innerHTML='';(SCR||document.documentElement).style.overflow='';filmOpen=false;cur=target();draw(true);start(act);if(act===0)hero7.play().catch(()=>{});
  if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else now7.querySelector('.play').focus({preventScroll:true})}
 const stepLb=d=>showFilm(LIST[(LIST.indexOf(on)+d+LIST.length)%LIST.length],true);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#film/"]');if(!a)return;e.preventDefault();e.stopPropagation();openLb(FILMS.find(f=>'#film/'+f.id===a.getAttribute('href')),a)},true);
@@ -125,4 +130,4 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb()
  if(e.key==='Tab'){const a=[...lb.querySelectorAll('button,iframe')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed'),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}});
 {const m=location.hash.match(/^#film\/(\w+)/),f=m&&LIST.find(x=>x.id===m[1]);if(f){history.replaceState(null,'',location.pathname);addEventListener('load',()=>openLb(f,null))}}
 /* Sprung von anderen Seiten: #films (früher #work), #about, #contact */
-if(/^#(films|work|about|contact)$/.test(location.hash)){const h=location.hash;addEventListener('load',()=>setTimeout(()=>scrollTo({top:/films|work/.test(h)?yOf(0):$(h).offsetTop,behavior:'instant'}),60))}
+if(/^#(films|work|about|contact)$/.test(location.hash)){const h=location.hash;addEventListener('load',()=>setTimeout(()=>toY(/films|work/.test(h)?yOf(0):$(h).offsetTop,'instant'),60))}

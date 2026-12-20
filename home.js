@@ -85,7 +85,7 @@ items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-vis
 /* nur echtes Seitwärtswischen zählt, normales Scrollen bleibt unberührt */
 let tx=null,ty=0,lock=0,vx=0,lt=0,glide=0;const stopGlide=()=>{cancelAnimationFrame(glide);glide=0};
 pin.addEventListener('touchstart',e=>{stopGlide();tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0;vx=0;lt=performance.now()},{passive:true});
-pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}
+pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<10&&dy<10)return;lock=dx>dy*2?1:2}/* nur klar seitlich zählt; sonst bleibt alles normales Scrollen */
  if(lock===1){const n=performance.now(),dt=Math.max(n-lt,1);vx=vx*.4+((tx-x)/dt)*.6;lt=n;SC.scrollBy({top:(tx-x)/RATIO,behavior:'instant'})}tx=x;ty=y},{passive:true});
 /* Handy: nach dem seitlichen Wischen leicht nachgleiten */
 pin.addEventListener('touchend',()=>{if(lock!==1||performance.now()-lt>80||Math.abs(vx)<.15)return;let v=Math.max(Math.min(vx,4),-4)*16,last=performance.now();
@@ -159,4 +159,5 @@ slot.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey|
  at(560,()=>{ln.style.transform='';location.href=href});
  at(820,()=>{fx.remove();slot.classList.remove('cutting')})});
 /* Trackpad: links/rechts wischen bewegt die Timeline (wie auf der alten Seite) */
-pin.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;e.preventDefault();SC.scrollBy({top:e.deltaX*k/RATIO,behavior:'instant'})},{passive:false});
+let wAx=0,wT=0;/* pro Geste einmal entscheiden: seitlich oder hoch/runter */
+pin.addEventListener('wheel',e=>{if(e.ctrlKey)return;const n=performance.now();if(n-wT>200)wAx=0;wT=n;const ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY);if(!wAx){if(ax<2&&ay<2)return;wAx=ax>ay*2?1:2}if(wAx!==1)return;const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;e.preventDefault();SC.scrollBy({top:e.deltaX*k/RATIO,behavior:'instant'})},{passive:false});

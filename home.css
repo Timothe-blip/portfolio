@@ -71,7 +71,8 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 
 /* Film etwas schmaler als die Textspalte, damit der nächste Film hereinschaut. */
 :root{--h:max(30svh,min((70vw - var(--g))*.5,56svh))}.last{height:calc(var(--top) + var(--h))}
-@media(max-width:760px){:root{--h:max(22svh,min(38svh,100svh - 430px))}}
+/* Handy: Filme so hoch, dass das ganze 16:9-Bild neben den Strich passt */
+@media(max-width:760px){:root{--h:min(32svh,calc((100vw - 40px) / 1.78))}}
 /* Ablagefeld in Grau statt Blau */
 .slot:hover,.dragging .slot{background:#e4e6e4}.slot.over,.slot.done{background:#d2d5d3;color:var(--ink)}
 /* Play-Dreieck nur als Kontur, wird nur größer, wenn die Maus genau darauf ist */

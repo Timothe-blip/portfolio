@@ -24,7 +24,7 @@ const reel=$('#reel'),pin=$('.pin'),track=$('.track'),open7=$('.open'),name7=$('
 /* Name: schwarz auf Weiß, weiß im Bild (zweite Ebene im Video, an dessen Kante beschnitten) */
 const inv=document.createElement('div');inv.className='inv';inv.setAttribute('aria-hidden','true');const name2=name7.cloneNode(true);inv.append(name2);open7.append(inv);
 const dThumb=new Image();dThumb.src=T+'denali.jpg?v=2';dThumb.alt='';dThumb.className='dthumb';open7.append(dThumb);
-const MAIL='timothe@kimmel24.de',RATIO=1.6,WAIT=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MAIL='timothe@kimmel24.de',RATIO=PH?1:1.6,/* Handy: etwas mehr Scrollweg pro Film */WAIT=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='film';if(f.v)a.href='#film/'+f.id;a.setAttribute('aria-label',f.t);
  a.innerHTML=CUTS[f.id].map(([s,r])=>!s?`<i class="gap" data-r="${r}"></i>`:s==='loop'?`<span class="cell" data-r="${r}"><img src="${THUMB[f.id]}" alt="" draggable="false"><video src="${f.loop}" muted loop playsinline preload="metadata"></video></span>`:`<span class="cell push" data-r="${r}"><img src="${s}" alt="" draggable="false"></span>`).join('');a.insertAdjacentHTML('beforeend',f.v?'<i class="tri"></i>':'<span class="post">In post-production</span>');if(!f.v)a.classList.add('wip');track.append(a)});open7.insertAdjacentHTML('beforeend','<i class="tri"></i>');
 const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches){$('.how').textContent='Tell me about your film:'}

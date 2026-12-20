@@ -35,12 +35,14 @@ const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
 const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
 function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
  track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.25:1e9))+'px');
- geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
+ geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';setSnaps();W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
 const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
 function target(){return Math.min(Math.max((scrollY-reel.offsetTop-LEAD)*RATIO,0),max)}
 function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown)}
 function start(i){if(filmOpen)return;live=true;items[i].classList.add('live');if(i===0)open7.classList.remove('back');const v=items[i].querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}sync()}
-function draw(now){const t=target();if(cur===null||now||still)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
+/* Touch: Streifen folgt dem Finger direkt (kein Nachlaufen) */
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
  const p=cl((scrollY-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
  const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
@@ -73,7 +75,10 @@ $('nav').addEventListener('click',e=>{const h=e.target.getAttribute('href');if(!
 items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-visible'))scrollTo({top:yOf(i),behavior:'instant'})}));
 /* Handy: seitlich wischen bewegt den Streifen */
 ['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
-let tx=null;pin.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;if(scrollY>=LEAD-2)scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x},{passive:true});
+/* nur echtes Seitwärtswischen zählt, normales Scrollen bleibt unberührt */
+let tx=null,ty=0,lock=0;pin.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0},{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}if(lock===1&&scrollY>=LEAD-2)scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x;ty=y},{passive:true});
+/* Touch: sanfte Haltepunkte bei jedem Film, damit Schwung nicht endlos weiterrollt */
+function setSnaps(){if(!TOUCH)return;let snaps=document.querySelector('.snaps');if(!snaps){snaps=document.createElement('div');snaps.className='snaps';snaps.setAttribute('aria-hidden','true');document.body.append(snaps)}const ys=[0,...geo.map((g,i)=>yOf(i))];snaps.innerHTML=ys.map(y=>`<i style="top:${Math.round(y)}px"></i>`).join('')}
 /* Datei ablegen: Name erscheint als Clip, dann öffnet sich die Mail (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});

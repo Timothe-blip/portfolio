@@ -96,3 +96,8 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 @media(max-width:760px){#about img{position:relative;z-index:1}}
 /* Dunkle Version: folgt der Einstellung am Gerät */
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--red:#e0574a;--ink:#eceeec;--soft:#9aa3aa;--blue:#8db8d4}body{background:#111315}.film{background:#1d2124}.play{color:#111315}.play.txt{color:var(--ink)}.slot{background:#1b1e21}.slot:hover,.dragging .slot{background:#24282b}.slot.over,.slot.done{background:#30353a;color:var(--ink)}}
+/* Touch: Haltepunkte bei jedem Film */
+.snaps i{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start}
+@media(pointer:coarse){html{scroll-snap-type:y proximity}}
+/* Handy: Foto beginnt rechts am Strich, wie "Drop your footage" */
+@media(max-width:760px){#about img{position:static;margin-left:var(--axis);width:calc(100% - var(--axis))}}

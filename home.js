@@ -54,7 +54,7 @@ function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else 
  put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
  const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
- sync(e);let i=geo.findIndex(g=>cur<g.x+(PH?g.w*.5:g.w+14));/* Handy: nächster Film startet, sobald er mehr zu sehen ist als der aktuelle */if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
+ sync(e);let i=geo.findIndex(g=>cur<g.x+(PH?g.w*.75:g.w+14));/* Handy: nächster Film startet, wenn der Strich drei Viertel des aktuellen Films erreicht */if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
  const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');const h=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:'';if(h!==TCH){TCH=h;tc.innerHTML=h}}else if(TCH!=='0'){TCH='0';tc.innerHTML='<b>00:00</b>'}
  raf=Math.abs(target()-cur)>.4?requestAnimationFrame(()=>draw()):0}
 function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);

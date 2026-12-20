@@ -54,7 +54,7 @@ function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else 
  put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
  const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
- sync(e);let i=geo.findIndex(g=>cur<g.x+g.w+14);if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
+ sync(e);let i=geo.findIndex(g=>cur<g.x+(PH?g.w*.5:g.w+14));/* Handy: nächster Film startet, sobald er mehr zu sehen ist als der aktuelle */if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
  const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');const h=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:'';if(h!==TCH){TCH=h;tc.innerHTML=h}}else if(TCH!=='0'){TCH='0';tc.innerHTML='<b>00:00</b>'}
  raf=Math.abs(target()-cur)>.4?requestAnimationFrame(()=>draw()):0}
 function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
@@ -116,16 +116,16 @@ const LAURELS={gipfeli:'Official Selection: EOFT 2025; Audience Award: 2nd Place
 const lb=document.createElement('div');lb.id='lb';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');
 lb.innerHTML='<button class="x">Close</button><button class="step prev" aria-label="Previous film"></button><button class="step next" aria-label="Next film"></button><div class="in"><div class="fr"></div><div class="mob"><button class="prev">Previous</button><button class="next">Next</button></div><div class="tx"></div></div>';
 document.body.append(lb);
-const LIST=FILMS.filter(f=>f.v);let on=null,from=null;
+const LIST=FILMS.filter(f=>f.v);let on=null,from=null,tabbed=false;/* tabbed: Film wurde per Tab+Enter geöffnet, dann geht der Fokus danach zurück */
 function showFilm(f,step){on=f;lb.setAttribute('aria-label',f.t);
  lb.querySelector('.fr').innerHTML=`<iframe src="${embed(f)}" title="${f.t}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
  const facts=[['Role',f.role],['Format',f.kind],['Client',f.client],['Year',f.year]].filter(x=>x[1]),cr=f.c.split('; ').map(x=>{const[a,...b]=x.split(': ');return[a,b.join(': ')]}),dl=(c,a)=>`<dl class="${c}">${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
  const la=(LAURELS[f.id]||'').split(';').filter(Boolean).map(t=>{const[a,b]=t.split(':').map(x=>x.trim());return`<span class="la">${LAUREL}<span><small>${a}</small><b>${b||''}</b></span>${LAUREL.replace('<svg','<svg style="transform:scaleX(-1)"')}</span>`}).join('');
  lb.querySelector('.tx').innerHTML=`<div class="hd"><h2>${f.t}</h2>${la}</div>`+dl('facts',facts)+dl('cr',cr);lb.scrollTop=0;
  if(step)toY(yOf(FILMS.indexOf(f)),'instant')}
-function openLb(f,el){from=el;filmOpen=true;clearTimeout(timer);document.querySelectorAll('video').forEach(v=>v.pause());lb.hidden=false;(SCR||document.documentElement).style.overflow='hidden';showFilm(f,false);lb.querySelector('.x').focus({preventScroll:true})}
+function openLb(f,el){from=el;tabbed=!!document.querySelector(':focus-visible');filmOpen=true;clearTimeout(timer);document.querySelectorAll('video').forEach(v=>v.pause());lb.hidden=false;(SCR||document.documentElement).style.overflow='hidden';showFilm(f,false);lb.querySelector('.x').focus({preventScroll:true})}
 function closeLb(){lb.hidden=true;lb.querySelector('.fr').innerHTML='';(SCR||document.documentElement).style.overflow='';filmOpen=false;cur=target();draw(true);start(act);if(act===0)hero7.play().catch(()=>{});
- if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else now7.querySelector('.play').focus({preventScroll:true})}
+ if(!tabbed||matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else now7.querySelector('.play').focus({preventScroll:true})}
 const stepLb=d=>showFilm(LIST[(LIST.indexOf(on)+d+LIST.length)%LIST.length],true);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#film/"]');if(!a)return;e.preventDefault();e.stopPropagation();openLb(FILMS.find(f=>'#film/'+f.id===a.getAttribute('href')),a)},true);
 lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)closeLb();else if(e.target.closest('.prev'))stepLb(-1);else if(e.target.closest('.next'))stepLb(1)});

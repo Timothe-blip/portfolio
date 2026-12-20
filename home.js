@@ -27,18 +27,18 @@ const dThumb=new Image();dThumb.src=T+'denali.jpg?v=2';dThumb.alt='';dThumb.clas
 const MAIL='timothe@kimmel24.de',RATIO=1.6,WAIT=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='film';if(f.v)a.href='#film/'+f.id;a.setAttribute('aria-label',f.t);
  a.innerHTML=CUTS[f.id].map(([s,r])=>!s?`<i class="gap" data-r="${r}"></i>`:s==='loop'?`<span class="cell" data-r="${r}"><img src="${THUMB[f.id]}" alt="" draggable="false"><video src="${f.loop}" muted loop playsinline preload="metadata"></video></span>`:`<span class="cell push" data-r="${r}"><img src="${s}" alt="" draggable="false"></span>`).join('');a.insertAdjacentHTML('beforeend',f.v?'<i class="tri"></i>':'<span class="post">In post-production</span>');if(!f.v)a.classList.add('wip');track.append(a)});open7.insertAdjacentHTML('beforeend','<i class="tri"></i>');
-const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches)$('.how').textContent='Tell me about your film:';
+const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches){$('.how').textContent='Tell me about your film:'}
 idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href="#" data-i="${i}">${t}</a></li>`).join('');
 const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,act=-1,raf=0,small;
 const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
 /* Nur schreiben, was sich geändert hat (schont das Handy beim Scrollen) */
 const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
 function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
- track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.25:1e9))+'px');
+ track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.1:1e9))+'px');
  geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
 const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
 function target(){return Math.min(Math.max((getY()-reel.offsetTop-LEAD)*RATIO,0),max)}
-function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown)}
+function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown);pin.classList.toggle('shown',shown)}
 function start(i){if(filmOpen)return;live=true;items[i].classList.add('live');if(i===0)open7.classList.remove('back');const v=items[i].querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}sync()}
 /* Touch: Streifen folgt dem Finger direkt (kein Nachlaufen) */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -49,8 +49,8 @@ function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else 
  const p=cl((getY()-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
  const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
- const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws=small&&e<.5?'normal':'nowrap';
- if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op=String(small?cl(Math.abs(e-.5)*7):1),tf=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
+ const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws='nowrap';
+ if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op='1',tf=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
  put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
  const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
@@ -84,12 +84,15 @@ items.forEach((it,i)=>it.addEventListener('focus',()=>{if(it.matches(':focus-vis
 ['touchstart','touchmove'].forEach(t=>idx.addEventListener(t,e=>e.stopPropagation(),{passive:true}));/* Filmliste wischt für sich */
 /* nur echtes Seitwärtswischen zählt, normales Scrollen bleibt unberührt */
 let tx=null,ty=0,lock=0;pin.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;lock=0},{passive:true});pin.addEventListener('touchmove',e=>{const x=e.touches[0].clientX,y=e.touches[0].clientY;if(!lock){const dx=Math.abs(x-tx),dy=Math.abs(y-ty);if(dx<8&&dy<8)return;lock=dx>dy*1.5?1:2}if(lock===1&&getY()>=LEAD-2)SC.scrollBy({top:(tx-x)/RATIO,behavior:'instant'});tx=x;ty=y},{passive:true});
-/* Datei ablegen: Name erscheint als Clip, dann öffnet sich die Mail (kein Upload) */
+/* Datei ablegen: kurzer Hinweis, dann öffnet sich die Mail mit den Dateinamen (kein Upload) */
 const files=e=>[...(e.dataTransfer?.types||[])].includes('Files');let depth=0;const drag=v=>document.body.classList.toggle('dragging',v);
 addEventListener('dragenter',e=>{if(files(e)&&depth++===0)drag(true)});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;drag(false)}});
 addEventListener('dragover',e=>{if(files(e)){e.preventDefault();e.dataTransfer.dropEffect=slot.contains(e.target)?'copy':'none';slot.classList.toggle('over',slot.contains(e.target))}});
 addEventListener('drop',e=>{if(!files(e))return;e.preventDefault();depth=0;drag(false);slot.classList.remove('over');if(!slot.contains(e.target))return;
- const b=slot.querySelector('b'),l=e.dataTransfer.files;b.textContent=l.length===1?l[0].name:l.length+' files';slot.classList.add('done');setTimeout(()=>location.href=slot.href,900);setTimeout(()=>{b.textContent='Let’s cut\nyour film.';slot.classList.remove('done')},6000)});
+ const l=[...e.dataTransfer.files],sz=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?Math.round(n/1e6)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+ const hint=slot.querySelector('.hint');hint.textContent='Opening your email. Nothing is uploaded.';slot.classList.add('got');
+ const body='Hi Timothé,\n\nI would like to work with you on my film. Footage:\n'+l.map(f=>'- '+f.name+' ('+sz(f.size)+')').join('\n')+'\n\n';
+ setTimeout(()=>location.href=slot.href+'?subject='+encodeURIComponent('Footage for my film')+'&body='+encodeURIComponent(body),1100);setTimeout(()=>{slot.classList.remove('got');hint.textContent='Drop to email me. Nothing is uploaded.'},6000)});
 
 /* Film-Fenster wie auf der Online-Seite: liegt über der Seite, Pfeile zum vorigen/nächsten Film */
 const LAUREL = (() => {
@@ -131,3 +134,8 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb()
 {const m=location.hash.match(/^#film\/(\w+)/),f=m&&LIST.find(x=>x.id===m[1]);if(f){history.replaceState(null,'',location.pathname);addEventListener('load',()=>openLb(f,null))}}
 /* Sprung von anderen Seiten: #films (früher #work), #about, #contact */
 if(/^#(films|work|about|contact)$/.test(location.hash)){const h=location.hash;addEventListener('load',()=>setTimeout(()=>toY(/films|work/.test(h)?yOf(0):$(h).offsetTop,'instant'),60))}
+/* Easter Egg wie in Resolve/Premiere: F öffnet den Film unter dem Abspielkopf; im Filmfenster: Vollbild. Cmd+F/Strg+F bleibt die normale Suche */
+addEventListener('keydown',e=>{if(e.key!=='f'&&e.key!=='F')return;if(e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||e.repeat)return;
+ if(!lb.hidden){const fr=lb.querySelector('.fr');if(!document.fullscreenElement&&fr.requestFullscreen){e.preventDefault();fr.requestFullscreen().catch(()=>{})}return}
+ const inFilms=getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6;if(!inFilms)return;
+ const a=act===0?open7:items[act];if(!a||!a.href)return;e.preventDefault();a.click()});

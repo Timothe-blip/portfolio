@@ -71,7 +71,7 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 
 /* Film etwas schmaler als die Textspalte, damit der nächste Film hereinschaut. */
 :root{--h:max(30svh,min((70vw - var(--g))*.5,56svh))}.last{height:calc(var(--top) + var(--h))}
-@media(max-width:760px){:root{--h:max(24svh,min(44svh,100svh - 400px))}}
+@media(max-width:760px){:root{--h:max(22svh,min(38svh,100svh - 430px))}}
 /* Ablagefeld in Grau statt Blau */
 .slot:hover,.dragging .slot{background:#e4e6e4}.slot.over,.slot.done{background:#d2d5d3;color:var(--ink)}
 /* Play-Dreieck nur als Kontur, wird nur größer, wenn die Maus genau darauf ist */
@@ -100,3 +100,24 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 @media(pointer:coarse){html{height:100%;overflow:hidden}body{height:100%;overflow-x:hidden;overflow-y:auto}}
 /* Handy: Foto beginnt rechts am Strich, wie "Drop your footage" */
 @media(max-width:760px){#about img{position:static;margin-left:var(--axis);width:calc(100% - var(--axis))}}
+/* Handy wie auf der alten Seite: keine Überblendungen und teuren Effekte im Filmstreifen (sonst wird er in jedem Bild neu gezeichnet) */
+@media(pointer:coarse){.film,.open,.push img,.live .push img,.cell video,.dthumb{transition:none!important}.live .push img{transform:none}.film>.tri,.open>.tri{filter:drop-shadow(0 0 2px #000c)}}
+/* Handy: Name von Anfang an einzeilig und kleiner, gleitet ohne Sprung in die Kopfzeile */
+@media(max-width:760px){h1{font-size:13vw;white-space:nowrap;width:auto}}
+/* Schluss: beim Darüberfahren wird nur der Satz etwas kleiner und rot, das Feld bleibt gleich (zeigt: klickbar) */
+.slot b{transform-origin:0 100%;transition:transform .3s ease,color .3s ease}
+@media(hover:hover){.slot:hover b,.slot:focus-visible b{transform:scale(.96);color:var(--hot)}.slot:hover:not(.over){background:#fff}}
+@media(hover:hover) and (prefers-color-scheme:dark){.slot:hover:not(.over){background:#1b1e21}}
+/* Datei ablegen: Hinweis erscheint nur, während eine Datei über die Seite gezogen wird */
+.slot{position:relative}
+.slot .hint{position:absolute;left:24px;top:22px;font-size:16px;color:var(--soft);opacity:0;transition:opacity .2s}
+.dragging .slot .hint,.slot.got .hint{opacity:1}
+@media(max-width:760px){.slot .hint{display:none}}
+/* Ein dunkleres Rot für alle Hover-Effekte und Links (der Abspielkopf bleibt im hellen Rot) */
+:root{--hot:#962c20}
+@media(prefers-color-scheme:dark){:root{--hot:#cf4d3f}}
+.play.txt:hover,.links a:hover,footer a:hover{color:var(--hot)}.play:hover{background:var(--hot)}
+/* Play-Dreieck ist sofort da, sobald ein Film unter dem Abspielkopf ist (ohne Verzögerung, ohne Einblenden) */
+.shown .film.on>.tri,.shown.first .open>.tri{opacity:.72;transform:none;pointer-events:auto;transition:opacity 0s,transform .3s}
+.shown .film.on>.tri:hover,.shown.first .open>.tri:hover{transform:scale(1.15);opacity:1}
+/* Play-Dreieck leicht transparent, damit es nicht so dominant ist; beim Darüberfahren voll */

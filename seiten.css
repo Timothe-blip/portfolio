@@ -14,3 +14,8 @@ body.neu{background:var(--paper);color:var(--ink);font-family:var(--sans);font-w
 @media(max-width:760px){.neu .topbar{height:64px}.neu .topbar .brand{font-size:24px}.neu .topbar nav{gap:15px}.neu .topbar nav a{font-size:16px}.neu .grid .wd{font-size:13px}.neu .grid .d span{font-size:16px}}
 .neu.legal-page .legal h1,.neu.legal-page .legal h2{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:0;line-height:1.05}
 .neu .legal,.neu.legal-page .legal{color:var(--text);font-size:16px;font-weight:400}
+/* Tablet-Breite: Datum unter die Wochenzeile, damit "This week" nicht umbricht */
+.neu .wl-name b{white-space:nowrap}
+@media(min-width:701px) and (max-width:1000px){.neu .wl-name{flex-direction:column;gap:2px}}
+/* Dunkle Version: folgt der Einstellung am Gerät */
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#111315;--card:#1a1d20;--ink:#eceeec;--text:#c3c8cc;--muted:#959ea6;--line:#2a2e32;--soft:#24282c;--busy:#6f9dbb;--busy-soft:#22303a;--accent:#8db8d4;--today:#e0574a}}

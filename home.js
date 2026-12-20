@@ -1,12 +1,13 @@
 /* Filme: Reihenfolge hier = Reihenfolge auf der Seite.
    v = youtube:ID oder vimeo:ID[:HASH] (weglassen = noch nicht fertig), s = Länge in Sekunden, loop = Vorschau, c = Credits */
-const M='media/', T=M+'thumbs/';
+/* Handy: kleinere Bilder und Loops */
+const M='media/', PH=matchMedia('(max-width:760px)').matches, T=M+(PH?'thumbs/m/':'thumbs/'), LP=n=>M+'preview-'+n+(PH&&n!=='denali'?'-m':'')+'.mp4';
 const FILMS=[
-{id:'denali',t:'Denali auf die harte Tour',role:'Senior editor',kind:'Short documentary',client:'Tobias Renggli',year:2026,v:'youtube:qEK9n64dlRE',s:1430,loop:M+'preview-denali.mp4',c:'Director: Theresa Berenz; Senior editor: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle'},
+{id:'denali',t:'Denali auf die harte Tour',role:'Senior editor',kind:'Short documentary',client:'Tobias Renggli',year:2026,v:'youtube:qEK9n64dlRE',s:1430,loop:LP('denali'),c:'Director: Theresa Berenz; Senior editor: Timothé Kimmel; Camera: Heli Hoffmann, Tobias Renggli; Color grading: Miranda Malu; VFX: Nico Dörle'},
 {id:'gipfeli',t:'Gipfeli of Switzerland',role:'Junior editor',kind:'Documentary',client:'Tobias Renggli',year:2024,v:'youtube:c_zBys_uTHk',s:58,img:T+'gipfeli.jpg',award:'Official selection EOFT 2025, second place in the audience award',c:'Production: Simon Straetker; Director: Simon Straetker; Camera: Simon Straetker, Theresa Berenz, Janika Kamm, Janis Klinkenberg, Sammy Theurer, Heli Hoffmann, Milo Zanecchia; Drone: Janis Klinkenberg, Simon Straetker; Edit: Janika Kamm; Junior editor: Timothé Kimmel; Animation: Nico Dörle; Color grading: Silvia Lombardo; Sound design: Bony Stoev'},
-{id:'fehl',t:'Fehl am Platz',role:'Director and editor',kind:'Short film',year:2026,v:'vimeo:1159707051',s:95,loop:M+'preview-fehl.mp4',c:'Director, writer, lighting: Timothé Kimmel; Camera, lighting: Christian Thiele; Sound, production assistant: Émile Tiemann, Tim Helgers; Set runner: Noelle Schubert; Edit: Timothé Kimmel; Grading, sound design: Christian Thiele; Cast: Dirk Baier (coach), Johannes Oeljeklaus (player)'},
+{id:'fehl',t:'Fehl am Platz',role:'Director and editor',kind:'Short film',year:2026,v:'vimeo:1159707051',s:95,loop:LP('fehl'),c:'Director, writer, lighting: Timothé Kimmel; Camera, lighting: Christian Thiele; Sound, production assistant: Émile Tiemann, Tim Helgers; Set runner: Noelle Schubert; Edit: Timothé Kimmel; Grading, sound design: Christian Thiele; Cast: Dirk Baier (coach), Johannes Oeljeklaus (player)'},
 {id:'night',t:'Why I needed a night outside. Solo.',role:'Editor and VFX',kind:'Travel vlog',client:'Wiebke Lühmann',year:2025,v:'youtube:lmGJY6_9Zt0',s:607,img:T+'night-outside.jpg',c:'Filmed by: Wiebke Lühmann; Edit, VFX: Timothé Kimmel'},
-{id:'autumn',t:'Autumn',role:'Camera and editor',kind:'Mountain bike film',year:2024,v:'youtube:7GFW0JM0Wo0',s:19,loop:M+'preview-autumn.mp4',c:'Camera: Timothé Kimmel, Jonas Vogel; Edit: Timothé Kimmel; Rider: Julius Kowaltschik'},
+{id:'autumn',t:'Autumn',role:'Camera and editor',kind:'Mountain bike film',year:2024,v:'youtube:7GFW0JM0Wo0',s:19,loop:LP('autumn'),c:'Camera: Timothé Kimmel, Jonas Vogel; Edit: Timothé Kimmel; Rider: Julius Kowaltschik'},
 {id:'fujifilm',t:'Visual Storytelling with Sarah Ziegler',role:'Editor and VFX',kind:'Trailer',client:'Fujifilm, Black Forest Collective',year:2023,v:'vimeo:836962035:14b866cf9f',s:60,img:T+'fujifilm.jpg',c:'Production: Simon Straetker; Director: Chris Keller; Camera: Chris Keller; Drone: Tim Henn; Edit (full version): Janika Kamm; Edit (short version): Timothé Kimmel; Text, narrator: Sarah Ziegler; Color grading: Chris Keller; VFX: Timothé Kimmel; Sound design: Lukas Krüger'},
 {id:'enliven',t:'enliven',role:'',kind:'Mountain bike film',note:'In post-production',s:180,img:T+'enliven.jpg',c:''}];
 const len=s=>s<60?s+' sec':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min';
@@ -30,24 +31,26 @@ const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(po
 idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href="#" data-i="${i}">${t}</a></li>`).join('');
 const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,act=-1,raf=0,small;
 const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
+/* Nur schreiben, was sich geändert hat (schont das Handy beim Scrollen) */
+const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
 function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
  track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.25:1e9))+'px');
- geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';draw(true)}
+ geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
 const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
 function target(){return Math.min(Math.max((scrollY-reel.offsetTop-LEAD)*RATIO,0),max)}
 function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown)}
 function start(i){if(filmOpen)return;live=true;items[i].classList.add('live');if(i===0)open7.classList.remove('back');const v=items[i].querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}sync()}
 function draw(now){const t=target();if(cur===null||now||still)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
- const p=cl((scrollY-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=track.querySelector('.gap').offsetWidth;
+ const p=cl((scrollY-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
- const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);s.transform=`translate3d(${ox}px,${oy}px,0)`;inv.style.transform=`translate3d(${-ox}px,${-oy}px,0)`;s.width=mix(W,w0,e)+'px';s.height=mix(H,SH,e)+'px';s.visibility=cur>w0+AX?'hidden':'';
- const fs=parseFloat(getComputedStyle(name7).fontSize),k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),nh=name7.offsetHeight;
- name2.style.whiteSpace=name7.style.whiteSpace=small&&e<.5?'normal':'nowrap';
- name2.style.opacity=name7.style.opacity=small?cl(Math.abs(e-.5)*7):1;name2.style.transform=name7.style.transform=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
- const c=Math.round(mix(255,20,cl((e-.4)/.12)));css.setProperty('--nav',`rgb(${c},${c},${c})`);css.setProperty('--txt',cl(1-e*3));css.setProperty('--line',cl((e-.7)/.3));
+ const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
+ const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws=small&&e<.5?'normal':'nowrap';
+ if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op=String(small?cl(Math.abs(e-.5)*7):1),tf=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
+ put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
+ const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
  sync(e);let i=geo.findIndex(g=>cur<g.x+g.w+14);if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
- const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');tc.innerHTML=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:''}else tc.innerHTML='<b>00:00</b>';
+ const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');const h=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:'';if(h!==TCH){TCH=h;tc.innerHTML=h}}else if(TCH!=='0'){TCH='0';tc.innerHTML='<b>00:00</b>'}
  raf=Math.abs(target()-cur)>.4?requestAnimationFrame(()=>draw()):0}
 function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
  q('h2').textContent=f?f.t:'Your film';now7.classList.toggle('long',!!f&&f.t.length>28);
@@ -60,7 +63,7 @@ function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
  if(f){timer=setTimeout(()=>start(i),WAIT)}sync();
  i===0&&!filmOpen?hero7.play().catch(()=>{}):hero7.pause()}
 /* Schluss: der leere Clip fährt von rechts an den Abspielkopf */
-function slide(){const r=last.getBoundingClientRect(),p=still?1:cl((innerHeight-r.top)/(innerHeight*.75));slot.style.transform=`translate3d(${(1-p)*(1-p)*70}%,0,0)`}
+function slide(){const r=last.getBoundingClientRect(),p=still?1:cl((innerHeight-r.top)/(innerHeight*.75));put(slot,'transform',`translate3d(${(1-p)*(1-p)*70}%,0,0)`)}
 addEventListener('scroll',slide,{passive:true});addEventListener('resize',slide);
 const go=y=>scrollTo({top:y,behavior:still?'auto':'smooth'});
 addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>draw())},{passive:true});

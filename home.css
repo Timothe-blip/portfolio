@@ -88,3 +88,11 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 /* Handy: Filmliste als eine Textzeile zum seitlichen Wischen */
 @media(max-width:760px){.index{display:flex;left:calc(var(--axis) + 2px);right:0;bottom:max(8px,env(safe-area-inset-bottom));padding:0 var(--g) 0 14px;gap:0 20px;font-size:16px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none}.index::-webkit-scrollbar{display:none}.index li{flex:none}.index a{display:block;padding:11px 0}}
 
+/* Tablet-Breite: Filmtitel nicht zusammenquetschen; zur Not seitlich schiebbar */
+.index li{flex:none}
+@media(min-width:761px) and (max-width:1100px){.index{gap:6px 14px;font-size:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px;bottom:12px}.index::-webkit-scrollbar{display:none}}
+@media(min-width:761px) and (max-width:860px){.index{gap:6px 11px;font-size:13px}}
+/* Handy: Foto liegt über dem roten Strich */
+@media(max-width:760px){#about img{position:relative;z-index:1}}
+/* Dunkle Version: folgt der Einstellung am Gerät */
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--red:#e0574a;--ink:#eceeec;--soft:#9aa3aa;--blue:#8db8d4}body{background:#111315}.film{background:#1d2124}.play{color:#111315}.play.txt{color:var(--ink)}.slot{background:#1b1e21}.slot:hover,.dragging .slot{background:#24282b}.slot.over,.slot.done{background:#30353a;color:var(--ink)}}

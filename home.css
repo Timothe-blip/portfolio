@@ -139,3 +139,4 @@ html,body{overscroll-behavior-x:none}
 /* Spät nachts: kleiner Gruß über "Let's cut your film." */
 .slot .night{font-size:16px;color:var(--soft);margin-bottom:8px}
 .dragging .slot .night,.slot.got .night{visibility:hidden}
+.blade.free{position:fixed;z-index:60}

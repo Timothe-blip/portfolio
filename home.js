@@ -166,17 +166,18 @@ pin.addEventListener('wheel',e=>{if(e.ctrlKey)return;const n=performance.now();i
 {const inFilms=()=>getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6,end=()=>reel.offsetTop+reel.offsetHeight-innerHeight,typing=e=>e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
  /* J/K/L: L spielt vorwärts durch die Filme, nochmal L = schneller, J rückwärts, K hält an */
  let sp=0,run=0,lastT=0;const stop=()=>{sp=0;cancelAnimationFrame(run);run=0};
- const roll=n=>{const dt=Math.min(n-lastT,50);lastT=n;const y=getY(),t=y+sp*dt*.14;if((sp>0&&y>=end()-1)||(sp<0&&y<=0)){stop();return}toY(Math.max(0,Math.min(t,end())),'instant');run=requestAnimationFrame(roll)};
+ const roll=n=>{const dt=Math.min(n-lastT,50);lastT=n;const y=getY(),t=y+sp*dt*.3;if((sp>0&&y>=end()-1)||(sp<0&&y<=0)){stop();return}toY(Math.max(0,Math.min(t,end())),'instant');run=requestAnimationFrame(roll)};
  addEventListener('keydown',e=>{if(!lb.hidden||typing(e)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='k'&&sp){stop();e.preventDefault();return}
   if((k==='l'||k==='j')&&inFilms()){e.preventDefault();const d=k==='l'?1:-1;sp=Math.sign(sp)===d?Math.max(-4,Math.min(4,sp*2)):d;if(!run){lastT=performance.now();run=requestAnimationFrame(roll)}return}
-  /* Pfeiltasten: genau einen Film weiter oder zurück, wie von Schnitt zu Schnitt */
-  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.shiftKey&&inFilms()){e.preventDefault();stop();const i=Math.max(0,Math.min(FILMS.length-1,(act<0?0:act)+(e.key==='ArrowRight'?1:-1)));go(i===0?0:yOf(i))}});
+  /* Pfeiltasten hoch/runter: genau einen Film weiter oder zurück, wie von Schnitt zu Schnitt */
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.shiftKey&&inFilms()){const i=(act<0?0:act)+(e.key==='ArrowDown'?1:-1);if(i<0||i>=FILMS.length)return;e.preventDefault();stop();go(i===0?0:yOf(i))}});
  ['wheel','touchstart','mousedown'].forEach(t=>addEventListener(t,()=>{if(sp)stop()},{passive:true}));
  /* Cmd+K / Strg+K: Schnitt an der Stelle, wo die Maus gerade über einem Film ist */
  let mx=-1,my=-1;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
  addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='k'||!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey||!lb.hidden||mx<0)return;
-  const cell=document.elementFromPoint(mx,my)?.closest('.film,.open');if(!cell)return;const i=cell===open7?0:items.indexOf(cell),f=FILMS[i];if(!f||!f.s)return;e.preventDefault();
+  const cell=document.elementFromPoint(mx,my)?.closest('.film,.open'),i=cell?(cell===open7?0:items.indexOf(cell)):-1,f=FILMS[i];e.preventDefault();
+  if(!f||!f.s){const b=document.createElement('div');b.className='blade free';b.style.left=mx+'px';b.innerHTML='<span>Cut</span>';document.body.append(b);setTimeout(()=>b.classList.add('go'),1100);setTimeout(()=>b.remove(),1500);return}/* außerhalb der Filme: Schnitt über die ganze Seite */
   const r=cell.getBoundingClientRect(),x=Math.round(mx-r.left),q=f.s*Math.min(Math.max(x/r.width,0),1),tc=String(Math.floor(q/60)).padStart(2,'0')+':'+String(Math.floor(q%60)).padStart(2,'0');
   const b=document.createElement('div');b.className='blade';b.style.left=x+'px';b.innerHTML='<span>Cut at '+tc+'</span>';cell.append(b);setTimeout(()=>b.classList.add('go'),1100);setTimeout(()=>b.remove(),1500)});
  /* Spät nachts ein kleiner Gruß beim letzten Feld */

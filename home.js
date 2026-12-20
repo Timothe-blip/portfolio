@@ -139,3 +139,16 @@ addEventListener('keydown',e=>{if(e.key!=='f'&&e.key!=='F')return;if(e.altKey||e
  if(!lb.hidden){const fr=lb.querySelector('.fr');if(!document.fullscreenElement&&fr.requestFullscreen){e.preventDefault();fr.requestFullscreen().catch(()=>{})}return}
  const inFilms=getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6;if(!inFilms)return;
  const a=act===0?open7:items[act];if(!a||!a.href)return;e.preventDefault();a.click()});
+/* Klick auf "Let's cut your film.": der Abspielkopf fährt an die Schnittstelle, schneidet, dann öffnet sich die E-Mail */
+slot.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||slot.classList.contains('cutting'))return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();const href=slot.href,b=slot.querySelector(':scope>b');
+ const fx=document.createElement('div');fx.className='cutfx';const ln=document.createElement('i');
+ const L=b.offsetLeft,T=b.offsetTop,w=b.offsetWidth,h=b.offsetHeight,rg=document.createRange();rg.selectNodeContents(b);const tw=Math.min(rg.getBoundingClientRect().width,w),cx=Math.round(tw*.5);
+ const half=side=>{const c=b.cloneNode(true);Object.assign(c.style,{left:L+'px',top:T+'px',width:w+'px',height:h+'px',clipPath:side?`inset(0 0 0 ${cx}px)`:`inset(0 ${w-cx}px 0 0)`});return c};
+ const a=half(0),z=half(1);fx.append(a,z,ln);slot.append(fx);slot.classList.add('cutting');
+ const at=(ms,f)=>setTimeout(f,ms);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{ln.style.transform=`translateX(${L+cx}px)`}));
+ at(240,()=>{a.style.transform='translate(-10px,2px) rotate(-1.2deg)';z.style.transform='translate(10px,-2px) rotate(1.2deg)'});
+ at(430,()=>{a.style.transform=z.style.transform=''});
+ at(560,()=>{ln.style.transform='';location.href=href});
+ at(820,()=>{fx.remove();slot.classList.remove('cutting')})});

@@ -122,3 +122,10 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 .shown .film.on>.tri,.shown.first .open>.tri{opacity:.72;transform:none;pointer-events:auto;transition:opacity 0s,transform .3s}
 .shown .film.on>.tri:hover,.shown.first .open>.tri:hover{transform:scale(1.15);opacity:1}
 /* Play-Dreieck leicht transparent, damit es nicht so dominant ist; beim Darüberfahren voll */
+/* Handy: kurze Blende, wenn ein Film aktiv wird (nur Deckkraft, das bleibt flüssig) */
+@media(pointer:coarse){.film,.open{transition:opacity .3s ease!important}}
+/* Klick auf "Let's cut your film.": der Abspielkopf fährt in den Text und schneidet ihn */
+.cutfx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.cutfx b{position:absolute;margin:0;transition:transform .16s cubic-bezier(.2,.8,.2,1)!important}
+.cutfx i{position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--red);transition:transform .22s cubic-bezier(.6,0,.2,1)}
+.slot.cutting>b{visibility:hidden}

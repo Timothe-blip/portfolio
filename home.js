@@ -29,7 +29,7 @@ FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='fil
  a.innerHTML=CUTS[f.id].map(([s,r])=>!s?`<i class="gap" data-r="${r}"></i>`:s==='loop'?`<span class="cell" data-r="${r}"><img src="${THUMB[f.id]}" alt="" draggable="false"><video src="${f.loop}" muted loop playsinline preload="metadata"></video></span>`:`<span class="cell push" data-r="${r}"><img src="${s}" alt="" draggable="false"></span>`).join('');a.insertAdjacentHTML('beforeend',f.v?'<i class="tri"></i>':'<span class="post">In post-production</span>');if(!f.v)a.classList.add('wip');track.append(a)});open7.insertAdjacentHTML('beforeend','<i class="tri"></i>');
 const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches){$('.how').textContent='Tell me about your film:'}
 idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href="#" data-i="${i}">${t}</a></li>`).join('');
-const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,act=-1,raf=0,small;
+const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,sy=null,act=-1,raf=0,small;
 const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
 /* Nur schreiben, was sich geändert hat (schont das Handy beim Scrollen) */
 const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
@@ -45,18 +45,19 @@ const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* Handy wie auf der alten Seite: <body> ist der Scrollbereich (CSS), sonst klappt Safari die Adressleiste
    ständig auf und zu und meldet die Position nur stockend → Ruckeln. Desktop: unverändert das Fenster. */
 const SCR=TOUCH?document.body:null,SC=SCR||window,getY=()=>SCR?SCR.scrollTop:scrollY,toY=(y,b)=>SC.scrollTo({top:y,behavior:b});
-function draw(now){const t=target();if(cur===null||now||still||TOUCH)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
- const p=cl((getY()-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
+function draw(now){const t=target(),y=getY();if(cur===null||now||still||TOUCH)cur=t;else cur+=Math.abs(t-cur)<.4?t-cur:(t-cur)*.16;
+ /* Desktop: Startbild folgt dem Mausrad weich statt in Rastschritten */if(sy===null||now||still||TOUCH)sy=y;else sy+=Math.abs(y-sy)<.4?y-sy:(y-sy)*.18;
+ const p=cl((sy-reel.offsetTop)/LEAD),e=p*p*(3-2*p),w0=W0;
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
  const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
  const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws='nowrap';
- if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op='1',tf=`translate(${g}px,${mix(H-nh-(small?150:78),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
+ if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op='1',tf=`translate(${g}px,${mix(H-nh-(small?126:58),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
  put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
  const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
  sync(e);let i=geo.findIndex(g=>cur<g.x+(PH?g.w*.75:g.w+14));/* Handy: nächster Film startet, wenn der Strich drei Viertel des aktuellen Films erreicht */if(cur>=max-2||i<0)i=geo.length-1;if(i!==act)show(i);
  const f=FILMS[i];if(f){const q=cl((cur-geo[i].x)/geo[i].w)*f.s,m=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');const h=f.v?`<b>${m(q)}</b>of ${m(f.s)}`:'';if(h!==TCH){TCH=h;tc.innerHTML=h}}else if(TCH!=='0'){TCH='0';tc.innerHTML='<b>00:00</b>'}
- raf=Math.abs(target()-cur)>.4?requestAnimationFrame(()=>draw()):0}
+ raf=Math.abs(target()-cur)>.4||Math.abs(getY()-sy)>.4?requestAnimationFrame(()=>draw()):0}
 function show(i){act=i;const f=FILMS[i],q=s=>now7.querySelector(s);
  q('h2').textContent=f?f.t:'Your film';now7.classList.toggle('long',!!f&&f.t.length>28);
  q('.l1').textContent=f?line(f)+(f.role?'. '+f.role+'.':''):(matchMedia('(pointer:coarse)').matches?'Tell me about it:':'Drag a file onto the timeline or write to');

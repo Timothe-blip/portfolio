@@ -25,7 +25,7 @@ const reel=$('#reel'),pin=$('.pin'),track=$('.track'),open7=$('.open'),name7=$('
 const inv=document.createElement('div');inv.className='inv';inv.setAttribute('aria-hidden','true');const name2=name7.cloneNode(true);inv.append(name2);open7.append(inv);
 const dThumb=new Image();dThumb.src=T+'denali.jpg?v=2';dThumb.alt='';dThumb.className='dthumb';open7.append(dThumb);
 const MAIL='timothe@kimmel24.de',RATIO=PH?1:1.6,/* Handy: etwas mehr Scrollweg pro Film */WAIT=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='film';if(f.v)a.href='#film/'+f.id;a.setAttribute('aria-label',f.t);
+FILMS.forEach(f=>{const a=document.createElement(f.v?'a':'div');a.className='film';if(f.v){a.dataset.film='#film/'+f.id;a.tabIndex=0;a.setAttribute('role','link')}a.setAttribute('aria-label',f.t);
  a.innerHTML=CUTS[f.id].map(([s,r])=>!s?`<i class="gap" data-r="${r}"></i>`:s==='loop'?`<span class="cell" data-r="${r}"><img src="${THUMB[f.id]}" alt="" draggable="false"><video src="${f.loop}" muted loop playsinline preload="metadata"></video></span>`:`<span class="cell push" data-r="${r}"><img src="${s}" alt="" draggable="false"></span>`).join('');a.insertAdjacentHTML('beforeend',f.v?'<i class="tri"></i>':'<span class="post">In post-production</span>');if(!f.v)a.classList.add('wip');track.append(a)});open7.insertAdjacentHTML('beforeend','<i class="tri"></i>');
 const slot=$('.slot'),last=$('#contact'),LASTF=FILMS.length-1;if(matchMedia('(pointer:coarse)').matches){$('.how').textContent='Tell me about your film:'}
 idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href="#" data-i="${i}">${t}</a></li>`).join('');
@@ -137,7 +137,10 @@ function openLb(f,el){from=el;tabbed=!!document.querySelector(':focus-visible');
 function closeLb(){lb.hidden=true;lb.querySelector('.fr').innerHTML='';(SCR||document.documentElement).style.overflow='';filmOpen=false;cur=target();draw(true);start(act);if(act===0)hero7.play().catch(()=>{});
  if(!tabbed||matchMedia('(pointer:coarse)').matches)document.activeElement?.blur();else now7.querySelector('.play').focus({preventScroll:true})}
 const stepLb=d=>showFilm(LIST[(LIST.indexOf(on)+d+LIST.length)%LIST.length],true);
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#film/"]');if(!a)return;e.preventDefault();e.stopPropagation();openLb(FILMS.find(f=>'#film/'+f.id===a.getAttribute('href')),a)},true);
+/* Filme ohne href: sonst zeigt der Browser beim Drüberfahren unten links die Adresse an */
+{const h=open7.getAttribute('href');open7.dataset.film=h;open7.removeAttribute('href');open7.tabIndex=0;open7.setAttribute('role','link')}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#film/"],[data-film]');if(!a)return;e.preventDefault();e.stopPropagation();const h=a.dataset.film||a.getAttribute('href');openLb(FILMS.find(f=>'#film/'+f.id===h),a)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('[data-film]')){e.preventDefault();e.target.click()}});
 lb.addEventListener('click',e=>{if(e.target.closest('.x')||e.target===lb)closeLb();else if(e.target.closest('.prev'))stepLb(-1);else if(e.target.closest('.next'))stepLb(1)});
 addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'){e.preventDefault();stepLb(-1)}if(e.key==='ArrowRight'){e.preventDefault();stepLb(1)}
  if(e.key==='Tab'){const a=[...lb.querySelectorAll('button,iframe')].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==='fixed'),i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}});
@@ -148,7 +151,7 @@ if(/^#(films|work|about|contact)$/.test(location.hash)){const h=location.hash;ad
 addEventListener('keydown',e=>{if(e.key!=='f'&&e.key!=='F')return;if(e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||e.repeat)return;
  if(!lb.hidden){const fr=lb.querySelector('.fr');if(!document.fullscreenElement&&fr.requestFullscreen){e.preventDefault();fr.requestFullscreen().catch(()=>{})}return}
  const inFilms=getY()<reel.offsetTop+reel.offsetHeight-innerHeight*.6;if(!inFilms)return;
- const a=act===0?open7:items[act];if(!a||!a.href)return;e.preventDefault();a.click()});
+ const a=act===0?open7:items[act];if(!a||!a.dataset.film)return;e.preventDefault();a.click()});
 /* Klick auf "Let's cut your film.": der Abspielkopf fährt an die Schnittstelle, schneidet, dann öffnet sich die E-Mail */
 slot.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||slot.classList.contains('cutting'))return;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();const href=slot.href,b=slot.querySelector(':scope>b');

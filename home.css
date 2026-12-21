@@ -104,7 +104,7 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 /* Handy wie auf der alten Seite: keine Überblendungen und teuren Effekte im Filmstreifen (sonst wird er in jedem Bild neu gezeichnet) */
 @media(pointer:coarse){.film,.open,.push img,.live .push img,.cell video,.dthumb{transition:none!important}.live .push img{transform:none}.film>.tri,.open>.tri{filter:drop-shadow(0 0 2px #000c)}}
 /* Handy: Name von Anfang an einzeilig und kleiner, gleitet ohne Sprung in die Kopfzeile */
-@media(max-width:760px){h1{font-size:11vw;white-space:nowrap;width:auto}.who br{display:none}}
+@media(max-width:760px){h1{font-size:11vw;white-space:nowrap;width:auto}}
 /* Schluss: beim Darüberfahren wird nur der Satz etwas kleiner und rot, das Feld bleibt gleich (zeigt: klickbar) */
 .slot b{transform-origin:0 100%;transition:transform .3s ease,color .3s ease}
 @media(hover:hover){.slot:hover b,.slot:focus-visible b{transform:scale(.96);color:var(--hot)}.slot:hover:not(.over){background:#fff}}
@@ -140,3 +140,5 @@ html,body{overscroll-behavior-x:none}
 .slot .night{font-size:16px;color:var(--soft);margin-bottom:8px}
 .dragging .slot .night,.slot.got .night{visibility:hidden}
 .blade.free{position:fixed;z-index:60}
+/* Filme ohne href (keine Adresse unten links beim Drüberfahren): trotzdem Hand-Zeiger */
+[data-film]{cursor:pointer}

@@ -3,7 +3,7 @@
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
-@font-face{font-family:"TK Shoulders";font-weight:800;font-display:swap;src:url(fonts/tk-shoulders.woff2) format("woff2")}
+@font-face{font-family:"TK Shoulders";font-weight:800;font-display:swap;src:url(fonts/tk-shoulders.woff2?v=2) format("woff2")}
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,video{display:block;max-width:100%}a{color:inherit}h1,h2,h3,p,dl,dd,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
@@ -62,7 +62,7 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 .slot{width:100%;background:#fff;padding:24px;will-change:transform}.slot b{font-size:min(11vw,25svh)}.slot:hover,.dragging .slot{background:#dde8ef}.slot.over,.slot.done{background:var(--blue)}
 .end{flex:1;display:flex;flex-direction:column;padding:26px var(--g) 28px calc(var(--axis) + 24px)}.end .links{margin-top:10px!important;font-size:21px;align-items:baseline}.end .links a:first-child{font-size:clamp(24px,2.5vw,38px)}.how{color:var(--soft);font-size:20px}
 @media(max-width:760px){.last{height:calc(var(--top) + 46svh)}.slot{padding:16px}.slot b{font-size:20vw}.tc2{display:none}.end{padding:20px var(--g) 80px calc(var(--axis) + 16px)}.end .links a:first-child{flex-basis:100%}.end footer{padding-top:40px}}
-/* Big Shoulders mit sauberem N, M, V, W (fonts/tk-shoulders.woff2); alles etwas kleiner */
+/* Big Shoulders mit sauberem N, M, V, W, Y (fonts/tk-shoulders.woff2); alles etwas kleiner */
 :root{--big:"TK Shoulders",Impact,sans-serif}body{font-size:17px}h1{font-size:min(6.4vw,17svh)}.who{font-size:clamp(17px,1.4vw,20px)}
 .now h2{font-size:min(4.2vw,8.4svh)}.now.long h2{font-size:min(3.3vw,6.6svh)}.tc b,.tc2 b{font-size:21px}.index{font-size:15px}
 #about h2{font-size:clamp(38px,4.3vw,72px)}#about>div{font-size:19px}.slot b{font-size:min(8vw,19svh)}.how{font-size:18px}.end .links{font-size:18px}.end .links a:first-child{font-size:clamp(21px,1.9vw,28px)}footer{font-size:15px}#lb h2{font-size:clamp(30px,2.9vw,46px)}
@@ -104,7 +104,7 @@ footer{margin-top:auto;padding-top:48px;font-size:16px;color:#5c5c5c}footer a{ma
 /* Handy wie auf der alten Seite: keine Überblendungen und teuren Effekte im Filmstreifen (sonst wird er in jedem Bild neu gezeichnet) */
 @media(pointer:coarse){.film,.open,.push img,.live .push img,.cell video,.dthumb{transition:none!important}.live .push img{transform:none}.film>.tri,.open>.tri{filter:drop-shadow(0 0 2px #000c)}}
 /* Handy: Name von Anfang an einzeilig und kleiner, gleitet ohne Sprung in die Kopfzeile */
-@media(max-width:760px){h1{font-size:11vw;white-space:nowrap;width:auto}}
+@media(max-width:760px){h1{font-size:11vw;white-space:nowrap;width:auto}.who br{display:none}}
 /* Schluss: beim Darüberfahren wird nur der Satz etwas kleiner und rot, das Feld bleibt gleich (zeigt: klickbar) */
 .slot b{transform-origin:0 100%;transition:transform .3s ease,color .3s ease}
 @media(hover:hover){.slot:hover b,.slot:focus-visible b{transform:scale(.96);color:var(--hot)}.slot:hover:not(.over){background:#fff}}

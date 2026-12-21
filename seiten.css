@@ -1,7 +1,7 @@
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
-@font-face{font-family:"TK Shoulders";font-weight:800;font-display:swap;src:url(fonts/tk-shoulders.woff2) format("woff2")}
+@font-face{font-family:"TK Shoulders";font-weight:800;font-display:swap;src:url(fonts/tk-shoulders.woff2?v=2) format("woff2")}
 /* Kalender, Impressum, Datenschutz: Schriften, Farben und Kopfzeile der Startseite */
 :root{color-scheme:light;--paper:#f2f3f1;--card:#fff;--ink:#121518;--text:#3b4147;--muted:#69717a;--line:#e4e6e3;--soft:#e7eaec;--busy:#3e6d8a;--busy-soft:#dde8ef;--accent:#962c20;--today:#c2412f;--sans:Barlow,Arial,sans-serif;--mono:Barlow,Arial,sans-serif;--display:"TK Shoulders",Impact,sans-serif;--v:clamp(18px,2.6vw,40px)}
 body.neu{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:500}

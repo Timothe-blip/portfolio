@@ -32,10 +32,12 @@ idx.innerHTML=[...FILMS.map(f=>SHORT[f.id]),'Your film'].map((t,i)=>`<li><a href
 const items=[...track.children];let filmOpen=false,timer=0,live=false,shown=false,W,H,AX,TOP,SH,LEAD,geo=[],max=0,cur=null,sy=null,act=-1,raf=0,small;
 const mix=(a,b,e)=>a+(b-a)*e,cl=x=>Math.min(Math.max(x,0),1);
 /* Nur schreiben, was sich geändert hat (schont das Handy beim Scrollen) */
-const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
+const put=(el,k,v)=>{const c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}},vars={},cv=(k,v)=>{if(vars[k]!==v){vars[k]=v;css.setProperty(k,v)}};let W0=0,WO=58,FS=16,NH=0,WS=null,TCH='';const DK=matchMedia('(prefers-color-scheme:dark)');DK.addEventListener?.('change',()=>draw(true));
+/* Name genau so breit wie der Satz darunter (bündig links und rechts), nur Desktop; Handy: fester Wert im CSS */
+function fitName(){const who=$('.who');name7.style.fontSize=name2.style.fontSize='';name7.style.whiteSpace='nowrap';const r=document.createRange();r.selectNodeContents(who);const ww=r.getBoundingClientRect().width,nw=name7.scrollWidth,f=parseFloat(getComputedStyle(name7).fontSize);name7.style.whiteSpace='';if(!small&&ww>0&&nw>0)name7.style.fontSize=name2.style.fontSize=(f*ww/nw).toFixed(2)+'px'}
 function layout(){const cs=getComputedStyle(document.documentElement);W=document.documentElement.clientWidth;H=pin.offsetHeight;TOP=track.offsetTop;SH=track.offsetHeight;small=W<=760;AX=small?18:innerWidth*.3;LEAD=H*.9;
  track.querySelectorAll('[data-r]').forEach(c=>c.style.width=Math.round(Math.min(c.dataset.r*SH,small?W*1.1:1e9))+'px');
- geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
+ geo=items.map(i=>({x:i.offsetLeft,w:i.offsetWidth}));max=geo.at(-1).x+geo.at(-1).w*.5;reel.style.height=LEAD+max/RATIO+H*1.2+'px';W0=track.querySelector('.gap').offsetWidth;name2.style.whiteSpace=name7.style.whiteSpace='';fitName();{const w=$('.who');WO=pin.getBoundingClientRect().bottom-w.getBoundingClientRect().top+(small?-2:3)}FS=parseFloat(getComputedStyle(name7).fontSize);WS=null;open7._c={};name7._c={};name2._c={};draw(true)}
 const yOf=i=>reel.offsetTop+LEAD+geo[i].x/RATIO+1;
 function target(){return Math.min(Math.max((getY()-reel.offsetTop-LEAD)*RATIO,0),max)}
 function sync(e){if(e!==undefined)shown=e>.95;pin.classList.toggle('ready',live&&shown);pin.classList.toggle('shown',shown)}
@@ -51,7 +53,7 @@ function draw(now){const t=target(),y=getY();if(cur===null||now||still||TOUCH)cu
  track.style.transform=`translate3d(${AX-cur+(1-e)*W}px,0,0)`;
  const s=open7.style,ox=mix(0,AX-cur,e),oy=mix(0,TOP,e);put(open7,'transform',`translate3d(${ox}px,${oy}px,0)`);put(inv,'transform',`translate3d(${-ox}px,${-oy}px,0)`);put(open7,'width',mix(W,w0,e)+'px');put(open7,'height',mix(H,SH,e)+'px');put(open7,'visibility',cur>w0+AX?'hidden':'');
  const fs=FS,k=mix(1,(small?24:30)/fs,e),g=small?18:Math.min(Math.max(innerWidth*.026,18),40),ws='nowrap';
- if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op='1',tf=`translate(${g}px,${mix(H-nh-(small?126:58),(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
+ if(ws!==WS){WS=ws;name2.style.whiteSpace=name7.style.whiteSpace=ws;NH=name7.offsetHeight}const nh=NH,op='1',tf=`translate(${g}px,${mix(H-nh-WO,(TOP-fs*k*.92)/2,e)}px) scale(${k})`;
  put(name7,'opacity',op);put(name2,'opacity',op);put(name7,'transform',tf);put(name2,'transform',tf);
  const c=Math.round(mix(255,DK.matches?236:20,cl((e-.4)/.12)));cv('--nav',`rgb(${c},${c},${c})`);cv('--txt',String(cl(1-e*3)));cv('--line',String(cl((e-.7)/.3)));
  now7.classList.toggle('off',e<.9);idx.classList.toggle('off',e<.9);
